@@ -46,8 +46,32 @@ header{top:22px;z-index:10}
 header>*,footer>*{pointer-events:auto}
 .brand,.actions,h1,#code,#coord,#clock,.field,.result,.layer,.layerName,#base,.meta,.sourceLink,.smallLink{display:flex;align-items:center}
 h1{gap:12px;letter-spacing:.22em;font-size:27px;font-weight:650;margin:0}
-.brand a{margin-left:13px;padding:2px 0 2px 18px;border-left:1px solid var(--line);font-size:13px;color:var(--muted)}
-.brand strong{color:var(--text);font-weight:550}
+.brand{gap:12px}
+.vera-project{display:inline-flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap;color:#c0c5cd;font-size:13px;letter-spacing:.025em}
+.vera-project::before{content:"";width:clamp(16px,1.7vw,28px);height:1px;background:linear-gradient(90deg,transparent,#ffc59780)}
+.vera-project i{font:italic 20px/1 Georgia,"Times New Roman",serif;color:#ffc597;letter-spacing:0}
+.vera-project svg{width:20px;height:20px;color:#f4f3ef;stroke:none}
+.vera-project:is(:hover,:focus-visible){color:#fff}
+.vera-project:is(:hover,:focus-visible) i{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+@media(prefers-reduced-motion:no-preference){
+  .vera-project svg{transition:transform .45s ease}
+  .vera-project:is(:hover,:focus-visible) svg{transform:rotate(90deg)}
+}
+@media(min-width:641px) and (max-width:980px),(max-width:420px),(max-height:530px) and (max-width:1030px){
+  .brand{gap:8px}
+  .vera-project{gap:5px}
+  .vera-project::before,.vera-project span span{display:none}
+  .vera-project svg{width:17px;height:17px}
+  .vera-project i{font-size:17px}
+}
+@media(max-width:715px) and (min-width:641px),(max-height:530px) and (max-width:715px){
+  .brand{gap:5px}
+  .brand h1{font-size:18px;gap:5px}
+  .brand img{width:29px;height:29px}
+}
+@media(max-height:530px) and (max-width:605px){
+  .brand h1{font-size:0;gap:0}
+}
 #searchBox{position:absolute;left:50%;top:0;transform:translateX(-50%);width:clamp(308px,29vw,454px)}
 .field{height:44px;padding:0 12px 0 16px;gap:11px;color:var(--muted);border-radius:13px}
 .field:focus-within{border-color:#64e4db99}
@@ -126,7 +150,6 @@ footer{bottom:36px;font:13px/1.5 var(--mono);letter-spacing:.025em;color:#a9bad0
 #message,noscript{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:11px 18px;text-align:center}
 @media(max-width:1030px){
   :root{--side:19px;--card:242px}
-  .brand a{display:none}
   .layer{gap:9px;padding:12px 8px}
   #detail{width:265px}
   .actions{gap:13px}
