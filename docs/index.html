@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030912">
+  <meta name="description" content="IRIS ist ein quelloffener Globus von Vera. Entdecke Landschaftskameras, Sternwarten und Welterbestätten und rufe aktuelle Erdbeben des USGS ab.">
+  <meta name="referrer" content="no-referrer">
+  <title>IRIS · The Eyes of Vera</title>
+  <link rel="icon" href="assets/iris.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/earth-night.jpg" as="image">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main id="stage" tabindex="0" aria-label="Weltkugel" aria-describedby="hint">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div id="halo"></div>
+    <canvas id="earth" aria-hidden="true"></canvas>
+    <canvas id="surface" aria-hidden="true"></canvas>
+    <div id="pins"></div>
+    <span id="hint" class="sr"></span>
+  </main>
+  <header>
+    <div class="brand"><h1><img src="assets/iris.svg" alt="" width="43" height="43">IRIS</h1>
+      <a id="vera" href="https://alexanderr1991.github.io/Vera/de/" target="_blank" rel="noopener">a <strong>Vera</strong> Project</a>
+    </div>
+    <section id="searchBox">
+      <div class="field glass">
+        <span data-icon="search"></span>
+        <input id="search" type="search" autocomplete="off" spellcheck="false" aria-controls="matches" aria-expanded="false" role="combobox" aria-autocomplete="list">
+        <kbd>/</kbd><button id="clear" class="icon" data-icon="x" hidden></button>
+      </div>
+      <div id="results" class="glass" hidden><div id="resultTitle" class="overline"></div><div id="matches" role="listbox"></div></div>
+    </section>
+    <div class="actions">
+      <a id="code" href="https://github.com/AlexanderR1991/IRIS" target="_blank" rel="noopener"><span data-icon="github"></span><span id="codeText">Quellcode</span></a>
+      <span class="divider"></span><button id="language" type="button">DE</button>
+      <button id="info" class="icon" data-icon="info"></button>
+    </div>
+  </header>
+  <aside id="panel" class="glass">
+    <button id="fold" aria-expanded="true" aria-controls="layerBody"><span data-icon="layers"></span><strong id="layersTitle">Ebenen</strong><span class="foldIcon" data-icon="up"></span></button>
+    <div id="layerBody">
+      <div id="layers"></div>
+      <div id="feedNote" hidden><span id="feedStatus" role="status"></span><button id="reload" data-icon="reload"></button></div>
+      <button id="browse"><span data-icon="list"></span><span id="browseText"></span><span data-icon="right"></span></button>
+    </div>
+  </aside>
+  <section id="detail" class="glass" tabindex="-1" hidden>
+    <button id="close" class="icon" data-icon="x"></button>
+    <div id="content"></div>
+  </section>
+  <nav id="controls">
+    <div class="glass">
+      <button id="in" class="icon" data-icon="plus"></button>
+      <button id="out" class="icon" data-icon="minus"></button>
+    </div>
+    <button class="glass icon" id="home" data-icon="center"></button>
+    <button class="glass icon" id="rotate" data-icon="rotate" aria-pressed="false"></button>
+  </nav>
+  <div id="base" class="glass">
+    <button id="night" aria-pressed="true"><span data-icon="moon"></span><span id="nightText"></span></button>
+    <button id="atlas" aria-pressed="false"><span data-icon="globe"></span><span>Atlas</span></button>
+    <span class="divider"></span>
+    <button id="grid" class="icon" data-icon="grid" aria-pressed="false"></button>
+  </div>
+  <footer>
+    <div id="coord"><span data-icon="cross"></span><span id="pos"></span></div>
+    <div id="clock"><i></i><time id="utc"></time><span>UTC</span></div>
+  </footer>
+  <dialog id="about" class="glass" aria-labelledby="modalHeading">
+    <button id="dismiss" class="icon" data-icon="x" autofocus></button>
+    <div id="explain"></div>
+  </dialog>
+  <div id="message" class="glass" role="status">IRIS · Karte wird geladen …</div>
+  <noscript>Bitte aktiviere JavaScript, um den Globus zu nutzen.</noscript>
+</body>
+</html>
