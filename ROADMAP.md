@@ -2,9 +2,13 @@
 
 Eine Frage soll den Ausbau leiten. **Was hat sich an diesem Ort verändert, und woran erkennen wir das?** Alle Ebenen teilen sich denselben Globus, dieselbe Ortsauswahl und später dieselbe Zeitachse. Die folgenden Versionen sind Vorschläge. Die verlinkten Dienste sind mögliche Quellen.
 
+## Stand 0.3 · Straße und Weltnews
+
+Die Straßenansicht und der [regionale Nachrichtenindex](sources/NEWS.md) sind eingebaut. Die [Quellenprobe](sources/VERA.md) arbeitet auf Überschriften. Nächste Schritte sind zusätzliche amtliche Lokalfeeds und nachvollziehbare Abhängigkeiten einzelner Aussagen von Primärbelegen.
+
 ## Stand 0.2 · Wetter und Wasserstände
 
-Das [erste gemeinsame System](ARCHITECTURE.md) lädt Wetter, Pegel, Erdbeben, offene Naturmeldungen, ISS-Position und Polarlichtmodell. Modellzeit, Messzeit und Datenherkunft sind pro Auswahl sichtbar. Die Aufzeichnung einer Zeitreihe bleibt offen.
+Das [erste gemeinsame System](ARCHITECTURE.md) lädt Wetter, Pegel, Erdbeben, offene Naturmeldungen, ISS-Position und Polarlichtmodell. Modellzeit, Messzeit und Datenherkunft sind pro Auswahl sichtbar. Die Pegelansicht lädt die letzten 24 Stunden auf Wunsch.
 
 ### Nächster Versuch · Messreihen vergleichen
 
@@ -12,7 +16,7 @@ Als ersten Versuch zeigen wir den [stündlichen Niederschlag](https://opendata.d
 
 **Abnahme.** In einem Test mit 24 Stunden bleibt eine fehlende Messung als Lücke sichtbar. Bei Ausfall des Pegeldienstes bleiben Wetter und Globus nutzbar. IRIS leitet aus dem Pegel allein keine Hochwasserwarnung ab.
 
-## 0.3 · Landschaftskameras direkt öffnen
+## Ausblick · Landschaftskameras direkt öffnen
 
 Wir beginnen mit einer Vulkanansicht am [Kīlauea](https://www.usgs.gov/observatories/hvo/v3cam-kilauea-volcano-hawaii-south-halemaumau-crater). Die Kamera ist schwenkbar. Standort und Blickrichtung werden deshalb getrennt erfasst. Vor jeder Einbettung prüfen wir Bildrechte, Abrufgrenzen und Erlaubnis zur Weitergabe. Das Bild lädt erst auf Wunsch. Wir archivieren keine Personenaufnahmen.
 

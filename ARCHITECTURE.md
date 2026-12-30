@@ -2,7 +2,13 @@
 
 Die Website lädt zuerst lokale Karten und Orte. Ein Ausfall eines externen Dienstes darf diese Ansicht nicht unterbrechen. Es gibt keinen serverseitigen Prozess, der Besucher oder Bewegungen protokolliert. Der Quelltext in `docs/` ist gleichzeitig die veröffentlichte Anwendung.
 
-## Was in Version 0.2 zusammenarbeitet
+## Vom Index zur Quellenprobe
+
+Der [Sammler](tools/news.py) verarbeitet ausschließlich das [geprüfte Register](sources/feeds.json). Ein schreibgeschützter Job liest RSS, RDF und Atom hostweise. Der getrennte Publikationsjob ersetzt nur den automatisch erzeugten Stand im Zweig `weltnews`. Er prüft Datei, Mindestabdeckung, vorhandene Zweigstruktur und den erwarteten vorigen Commit. `main` und GitHub Pages bleiben davon getrennt. Für einen Fork muss das Ziel im Workflow und in `news.js` angepasst werden.
+
+[news.js](docs/js/news.js) validiert Alter, Links und Koordinaten. [weltnews.js](docs/js/weltnews.js) folgt der Kartenansicht, sobald die Bewegung endet. Sie prüft die Hauptquelle gemeinsam mit dem Index und zusätzlichen Direktfeeds. Der [Vergleich](docs/js/review.js) arbeitet lokal auf Titeln. Ausfälle einzelner Dienste lassen den restlichen Vergleich zu. Die [Projektion](docs/js/geo.js) verwendet denselben Bildpunkt für das Kartenfenster und die Stecknadeln. [street.js](docs/js/street.js) berechnet Auflösung und Kacheln der Nahansicht.
+
+## Was in Version 0.3 zusammenarbeitet
 
 | Aufgabe | Modul | Verantwortung |
 | --- | --- | --- |

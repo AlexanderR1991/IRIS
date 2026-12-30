@@ -2,9 +2,14 @@
   "name": "iris-earth",
   "description": "A Vera project · open-source globe",
   "type": "module",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "license": "MIT",
   "private": true,
-  "scripts": {"revision": "node tools/revision.mjs", "test": "node --test tests/*.test.mjs"},
-  "engines": {"node": ">=22"}
+  "scripts": {
+    "revision": "node tools/revision.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }

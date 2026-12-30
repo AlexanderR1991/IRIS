@@ -1,7 +1,12 @@
 export const copy = {
+  streetText:['Straßen','Streets'],retryTiles:['Karte erneut laden','Retry tiles'],
+  locate:['Auf der Straßenkarte zeigen','Show on street map'],
+  address:['Mit Photon nach Adresse suchen','Search address with Photon'],
+  details:['Ab der Nahansicht lädt dein Browser den sichtbaren Kartenausschnitt von OpenStreetMap. Über „Nacht“ oder „Atlas“ kommst du zurück. Eine Adresssuche sendet erst nach Auswahl den Suchtext an Photon.','Street view requests visible tiles from OpenStreetMap. Choose Night or Atlas to return. Photon receives a search query only when you submit it.'],
+  newsInfo:['Vera Weltnews lädt einen öffentlichen Schlagzeilenindex von GitHub. Beim Öffnen einer Meldung ruft dein Browser ergänzend Feeds von MDR, DW, SRF und tagesschau.de ab. Die Prüfung vergleicht Überschriften, Zeit und bekannte Mediengruppen. Der Kartenausschnitt bleibt bei der Nachrichtensuche im Browser.','Vera World News loads a public headline index from GitHub. Opening a report also requests direct feeds from MDR, DW, SRF and tagesschau.de. The review compares titles, dates and known publisher groups. News filtering happens locally.'],
   stage:['Interaktive Weltkugel','Interactive globe'],
   hint:['Ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen. Mit der Tastatur Pfeile, Plus, Minus und Pos1 verwenden.','Drag to rotate and use the wheel or pinch to zoom. Keyboard controls are arrows, plus, minus and Home.'],
-  search:['Ort oder Quelle suchen','Search places or sources'], browse:['Alle Orte','All places'], hits:['Treffer','Results'],
+  search:['Ort, Adresse oder Quelle','Place, address or source'], browse:['Alle Orte','All places'], hits:['Treffer','Results'],
   code:['Quellcode','Source code'], language:['Switch to English','Auf Deutsch wechseln'],
   info:['Über IRIS und die Daten','About IRIS and the data'], layersTitle:['Ebenen','Layers'], nightText:['Nacht','Night'],
   clear:['Suche schließen','Close search'], close:['Schließen','Close'], reload:['Erneut versuchen','Retry'],

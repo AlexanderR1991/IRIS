@@ -1,10 +1,16 @@
 # Quellen und Grenzen · Sources and limits
 
+## Straßen und Nachrichten
+
+Die [Straßenansicht](sources/STREETS.md) lädt Kartenbilder von [OpenStreetMap](https://www.openstreetmap.org/copyright). Die Adresssuche über [Photon](https://github.com/komoot/photon) ist eine separate Aktion. Die Suche im Katalog bleibt lokal.
+
+Ein geöffneter [Nachrichtenfeed](sources/NEWS.md) liest einen öffentlichen Index von GitHub. Die Auswahl der Meldungen für das Kartenfenster erfolgt im Browser. Beim Öffnen einer einzelnen Meldung fragt der Browser weitere feste Feed-Adressen von MDR, DW, SRF und tagesschau.de ab. Es werden weder Artikeltexte noch Suchanfragen zur Analyse an einen KI-Dienst gesendet. Die [Quellenprobe](sources/VERA.md) verwendet nur Titel und Metadaten. Die Titel und verlinkten Texte stammen von den angegebenen Herausgebern.
+
 ## Zugeschaltete Daten
 
 [Wetter · Open-Meteo](sources/WEATHER.md) · [Pegel · WSV](sources/WATER.md) · [Naturereignisse · NASA](sources/EONET.md) · [Polarlicht, ISS und Sonnenstand](sources/SPACE.md)
 
-Erst beim Aktivieren stellt der Browser Verbindungen zu den ausgewählten Anbietern her. „Alle Live-Daten laden“ kontaktiert sechs Dienste. Diese sehen technisch bedingt die IP-Adresse. IRIS sendet keine Suchwörter, Kontodaten oder Browserstandorte. Beim Abruf einer Pegelkurve übermittelt die Seite die öffentliche Stationsnummer an PEGELONLINE. Vier Kategorien gehen gemeinsam an NASA EONET. IRIS speichert aktive Datensätze im Arbeitsspeicher des Tabs und nutzt sie bei schnellem Wiedereinschalten erneut. Beim Schließen der Seite endet die Abfrage. Für externe Inhalte gelten die jeweiligen Bedingungen.
+Erst beim Aktivieren stellt der Browser Verbindungen zu den ausgewählten Anbietern her. „Alle Live-Daten laden“ kontaktiert sechs Dienste. Diese sehen technisch bedingt die IP-Adresse. Die neun Mess- und Ereignisebenen senden keine Suchwörter, Kontodaten oder Browserstandorte. Beim Abruf einer Pegelkurve übermittelt die Seite die öffentliche Stationsnummer an PEGELONLINE. Vier Kategorien gehen gemeinsam an NASA EONET. IRIS speichert aktive Datensätze im Arbeitsspeicher des Tabs und nutzt sie bei schnellem Wiedereinschalten erneut. Beim Schließen der Seite endet die Abfrage. Für externe Inhalte gelten die jeweiligen Bedingungen.
 
 ## Karten
 

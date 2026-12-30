@@ -24,14 +24,36 @@ export function geographic(x, y, view) {
   };
 }
 
+// Normalized Web Mercator. Polar caps have no street-map coordinates.
+export const MERCATOR_LIMIT = Math.atan(Math.sinh(Math.PI))/DEG;
+export const worldSize = zoom => 256 * 2**zoom;
+export const mercatorY = lat => clamp(.5 - Math.asinh(Math.tan(clamp(lat,-MERCATOR_LIMIT,MERCATOR_LIMIT)*DEG))/(2*Math.PI),0,1);
+export const latitudeAt = y => Math.atan(Math.sinh(Math.PI*(1-2*clamp(y,0,1))))/DEG;
+
+// Feed filtering, pins and clustering all share the current map projection.
+export function pixel(point,view,{cx,cy,r,w,h},padding=0) {
+  let x,y;
+  if (!Number.isFinite(point.lat) || !Number.isFinite(point.lon)) return {x:NaN,y:NaN,visible:false};
+  if (view.streetZoom != null) {
+    if (Math.abs(point.lat)>MERCATOR_LIMIT) return {x:NaN,y:NaN,visible:false};
+    const size=worldSize(view.streetZoom);
+    x=cx+wrap(point.lon-view.lon)*size/360;
+    y=cy+(mercatorY(point.lat)-mercatorY(view.lat))*size;
+  } else {
+    const p=project(point,view);
+    if (p.z<=0) return {x:NaN,y:NaN,visible:false};
+    x=cx+p.x*r;
+    y=cy+p.y*r;
+  }
+  return {x,y,visible:x>=-padding && x<=w+padding && y>=-padding && y<=h+padding};
+}
+
 // Group only near neighbours in screen space. A group never changes geographic coordinates.
-export function groupPoints(points, view, {cx, cy, r, w, h}, gap) {
+export function groupPoints(points, view, box, gap) {
   const groups = [];
   for (const point of points) {
-    const p = project(point, view);
-    if (p.z <= 0) continue;
-    const x = cx + p.x*r, y = cy + p.y*r;
-    if (x < -gap || x > w+gap || y < -gap || y > h+gap) continue;
+    const {x,y,visible} = pixel(point,view,box,gap);
+    if (!visible) continue;
     const group = groups.find(g => (g.x-x)**2 + (g.y-y)**2 < gap*gap);
     if (group) group.items.push(point);
     else groups.push({x,y,items:[point]});

@@ -4,33 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#030912">
-  <meta name="description" content="IRIS ist ein quelloffener Globus von Vera. Entdecke Wetter, Wasserstände, Erdbeben, Polarlicht, Raumstation und offene Naturereignisse.">
-  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="IRIS ist ein quelloffener Globus von Vera. Entdecke Vera Weltnews, öffentliche Messdaten und die Straßenkarte von OpenStreetMap.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>IRIS · The Eyes of Vera</title>
   <link rel="icon" href="assets/iris.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=6fb979c4d303">
+  <link rel="stylesheet" href="style.css?v=a19dc1681a6e">
   <link rel="preload" href="assets/earth-night.jpg" as="image">
   <script type="importmap">{
   "imports": {
-    "./js/app.js": "./js/app.js?v=a76bb3b74280",
+    "./js/app.js": "./js/app.js?v=1a523a11ab01",
     "./js/catalog.js": "./js/catalog.js?v=e22a5570f333",
-    "./js/copy.js": "./js/copy.js?v=753af572d61e",
+    "./js/copy.js": "./js/copy.js?v=20fb13708a11",
     "./js/earth.js": "./js/earth.js?v=bb572152b462",
     "./js/eonet.js": "./js/eonet.js?v=a2da6b09c88b",
     "./js/feeds.js": "./js/feeds.js?v=e653b3fcffc8",
-    "./js/geo.js": "./js/geo.js?v=cd4ea17dda07",
+    "./js/geo.js": "./js/geo.js?v=931d3f0154fa",
     "./js/history.js": "./js/history.js?v=c80386f2311b",
-    "./js/http.js": "./js/http.js?v=31620dbe905d",
-    "./js/icons.js": "./js/icons.js?v=4e809fb65aa4",
+    "./js/http.js": "./js/http.js?v=616b898654c1",
+    "./js/icons.js": "./js/icons.js?v=6cd87ea6074a",
     "./js/layers.js": "./js/layers.js?v=35ca902c65a9",
     "./js/live.js": "./js/live.js?v=9260d5bbf527",
-    "./js/navigation.js": "./js/navigation.js?v=1e19c1c92373",
+    "./js/navigation.js": "./js/navigation.js?v=3b63ec770af4",
+    "./js/news.js": "./js/news.js?v=2c5544fb9ae5",
+    "./js/places.js": "./js/places.js?v=c5ff38cd7dee",
+    "./js/review.js": "./js/review.js?v=625e2c5cb58c",
     "./js/space.js": "./js/space.js?v=e7d0d158f821",
+    "./js/street.js": "./js/street.js?v=0812394b67e9",
     "./js/water.js": "./js/water.js?v=e0dfe3315a00",
-    "./js/weather.js": "./js/weather.js?v=ece5c9634383"
+    "./js/weather.js": "./js/weather.js?v=ece5c9634383",
+    "./js/weltnews.js": "./js/weltnews.js?v=9d0da21bb109"
   }
 }</script>
-  <script type="module" src="js/app.js?v=a76bb3b74280"></script>
+  <script type="module" src="js/app.js?v=1a523a11ab01"></script>
 </head>
 <body>
   <main id="stage" tabindex="0" aria-label="Weltkugel" aria-describedby="hint">
@@ -38,6 +43,8 @@
     <div id="halo"></div>
     <canvas id="earth" aria-hidden="true"></canvas>
     <canvas id="surface" aria-hidden="true"></canvas>
+    <div id="tiles" hidden></div>
+    <div id="interest" hidden></div>
     <div id="pins"></div>
     <span id="hint" class="sr"></span>
   </main>
@@ -51,7 +58,7 @@
         <input id="search" type="search" autocomplete="off" spellcheck="false" aria-controls="matches" aria-expanded="false" role="combobox" aria-autocomplete="list">
         <kbd>/</kbd><button id="clear" class="icon" data-icon="x" hidden></button>
       </div>
-      <div id="results" class="glass" hidden><div id="resultTitle" class="overline"></div><div id="matches" role="listbox"></div></div>
+      <div id="results" class="glass" hidden><div id="places"></div><div id="resultTitle" class="overline"></div><div id="matches" role="listbox"></div></div>
     </section>
     <div class="actions">
       <a id="code" href="https://github.com/AlexanderR1991/IRIS" target="_blank" rel="noopener"><span data-icon="github"></span><span id="codeText">Quellcode</span></a>
@@ -73,6 +80,22 @@
     <button id="close" class="icon" data-icon="x"></button>
     <div id="content"></div>
   </section>
+  <aside id="news" class="glass closed" aria-labelledby="newsName">
+    <div class="newsHead">
+      <button id="newsToggle" aria-expanded="false" aria-controls="newsBody"><span data-icon="news"></span><strong id="newsName">Vera Weltnews</strong><span data-icon="up"></span></button>
+      <button id="updateNews" class="icon" data-icon="reload" hidden></button>
+    </div>
+    <div id="newsBody" hidden>
+      <div id="filters">
+        <div class="newsTabs"><button id="regionTab"></button><button id="worldTab"></button><button id="feedTab"></button></div>
+        <div class="query"><span data-icon="search"></span><input id="newsQuery" type="search" autocomplete="off"></div>
+        <div id="coverage"></div>
+      </div>
+      <div id="stories"></div>
+      <section id="story" tabindex="-1" hidden></section>
+      <div id="newsFooter" role="status"></div>
+    </div>
+  </aside>
   <nav id="controls">
     <div class="glass">
       <button id="in" class="icon" data-icon="plus"></button>
@@ -84,10 +107,12 @@
   <div id="base" class="glass">
     <button id="night" aria-pressed="true"><span data-icon="moon"></span><span id="nightText"></span></button>
     <button id="atlas" aria-pressed="false"><span data-icon="globe"></span><span>Atlas</span></button>
+    <button id="street" aria-pressed="false"><span data-icon="street"></span><span id="streetText"></span></button>
     <span class="divider"></span>
     <button id="solar" class="icon" data-icon="sun" aria-pressed="false"></button>
     <button id="grid" class="icon" data-icon="grid" aria-pressed="false"></button>
   </div>
+  <div id="osm" hidden><span id="scale"></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><button id="retryTiles" hidden></button></div>
   <div id="attribution" hidden><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
   <footer>
     <div id="coord"><span data-icon="cross"></span><span id="pos"></span></div>

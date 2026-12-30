@@ -8,7 +8,17 @@
 
 Ziehe die Erde, wechsle zwischen Nachtbild und Reliefatlas oder drücke `/` für die Suche. Wähle einen Punkt für die Beschreibung und die Originalquelle. Eine Zahl bündelt mehrere Orte. Über **Alle Orte** erreichst du auch die Rückseite der Erde.
 
-## Aktuelle Daten · Version 0.2
+## Straßen und Vera Weltnews · Version 0.3
+
+**[Eilenburg öffnen](https://alexanderr1991.github.io/IRIS/?ort=eilenburg)** · Mit Mausrad, Doppelklick oder zwei Fingern geht es bis Zoomstufe 19. **Straßen** öffnet die aktuelle Mitte direkt, **Nacht** und **Atlas** führen zum Globus zurück. Die Ortssuche kennt den Katalog und Städte im Nachrichtenindex. Mit „Mit Photon nach Adresse suchen“ kannst du eine Adresse gezielt nachschlagen.
+
+**Vera Weltnews** steht rechts. Auf kleinen Bildschirmen öffnet der gleichnamige Knopf die Liste. „Umgebung“ folgt der Karte. In der Straßenansicht bleiben Orte im Umkreis von 50 km um die Mitte sichtbar. „Welt“ durchsucht auch Meldungen ohne zugeordneten Ort. „Quellen“ zeigt die Feeds und ihren letzten Stand. Der Ortsbezug einer Meldung ist näherungsweise. Der Hinweis „Redaktionsgebiet“ beschreibt das Gebiet eines Feeds.
+
+Klicke auf eine Meldung. Welche anderen Redaktionen schreiben darüber? Wo weichen Zahlen ab? Was bleibt nach Abzug ähnlicher Formulierungen übrig? Die **[Quellenprobe](sources/VERA.md)** vergleicht automatisch Überschriften, Veröffentlichungszeiten und bekannte Mediengruppen. Ob die Aussage stimmt, bleibt am Original zu prüfen.
+
+[78 registrierte Feeds](sources/feeds.json) · [Ortsbezug und Aktualisierung](sources/NEWS.md) · [Straßenkarte und Datenlizenz](sources/STREETS.md)
+
+## Aktuelle Daten
 
 Öffne **Ebenen → Live-Daten**. Aktiviere eine Quelle einzeln oder wähle **Alle Live-Daten laden**. Das Fadenkreuz neben der Raumstation richtet die Ansicht auf die ISS. Bei Polarlicht kannst du zwischen Nord- und Südpol wechseln. Das Sonnensymbol unten zeigt die aktuelle Tag-Nacht-Grenze.
 
@@ -31,7 +41,7 @@ Ziehe die Erde, wechsle zwischen Nachtbild und Reliefatlas oder drücke `/` für
 | Sternwarten | 12 astronomische Standorte | Ortskatalog |
 | Welterbe | 15 Orte mit UNESCO-Eintrag, darunter Gizeh | Ortskatalog |
 
-Der Globus funktioniert ohne Anmeldung, Schlüssel, Tracking oder Kartenserver. Die beiden Grundkarten sind statisch. Aktivierte Live-Ebenen kontaktieren die Anbieter direkt. **IRIS ist kein Warnsystem.**
+Die beiden Globuskarten liegen lokal. Weltnews liest bei geöffnetem Feed den öffentlichen Index von GitHub. Die Straßenansicht bezieht Kacheln von OpenStreetMap. Aktivierte Live-Ebenen kontaktieren die Anbieter direkt. **IRIS ist kein Warnsystem.**
 
 ## Eine neue Ebene beitragen
 
@@ -47,10 +57,10 @@ Die Website liegt vollständig in `docs/`. Vom Projektverzeichnis aus genügt ei
 python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-[Lokale Ansicht](http://127.0.0.1:8080/) · Tests mit Node.js 22 oder neuer und `npm test`. Keine Paketinstallation für Betrieb und Tests erforderlich.
+[Lokale Ansicht](http://127.0.0.1:8080/) · Tests mit Node.js 22 oder neuer und `npm test`. Den Sammler mit Python ab 3.11 und `python3 tests/news_python.py` prüfen. Keine Paketinstallation für Betrieb und Tests erforderlich.
 
 ## Wie es weitergeht
 
 [Ausbauplan mit Abnahmetests](ROADMAP.md) · [Architektur](ARCHITECTURE.md) · [Quellen und Rechte](SOURCES.md) · [MIT-Lizenz für den Code](LICENSE)
 
-IRIS ist ein eigenständiges Projekt von [Vera](https://github.com/AlexanderR1991/Vera). Es nutzt eigene Kartenlogik und öffentlich dokumentierte Quellen. Die Standortverknüpfung führt bei Gizeh zum [GIZA-Projekt](https://github.com/AlexanderR1991/GIZA). Automatische Analysen durch Vera, Flug- und Schiffsverkehr und die Übergabe an November sind geplante Erweiterungen.
+IRIS ist ein eigenständiges Projekt von [Vera](https://github.com/AlexanderR1991/Vera). Es nutzt eigene Kartenlogik und öffentlich dokumentierte Quellen. Die Standortverknüpfung führt bei Gizeh zum [GIZA-Projekt](https://github.com/AlexanderR1991/GIZA). Eine Prüfung vollständiger Artikel, Flug- und Schiffsverkehr und die Übergabe an November sind geplante Erweiterungen.
