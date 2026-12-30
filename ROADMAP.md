@@ -2,7 +2,11 @@
 
 Eine Frage soll den Ausbau leiten. **Was hat sich an diesem Ort verändert, und woran erkennen wir das?** Alle Ebenen teilen sich denselben Globus, dieselbe Ortsauswahl und später dieselbe Zeitachse. Die folgenden Versionen sind Vorschläge. Die verlinkten Dienste sind mögliche Quellen.
 
-## 0.2 · Wetter und Wasserstände vergleichen
+## Stand 0.2 · Wetter und Wasserstände
+
+Das [erste gemeinsame System](ARCHITECTURE.md) lädt Wetter, Pegel, Erdbeben, offene Naturmeldungen, ISS-Position und Polarlichtmodell. Modellzeit, Messzeit und Datenherkunft sind pro Auswahl sichtbar. Die Aufzeichnung einer Zeitreihe bleibt offen.
+
+### Nächster Versuch · Messreihen vergleichen
 
 Als ersten Versuch zeigen wir den [stündlichen Niederschlag](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/precipitation/recent/) im Raum Dresden und den [Elbpegel 501060](https://pegelonline.wsv.de/gast/stammdaten?pegelnr=501060) für denselben Tag. Der [DWD](https://opendata.dwd.de/climate_environment/CDC/Nutzungsbedingungen_German.pdf) verlangt für die CDC-Daten eine Quellenangabe gemäß CC BY 4.0. [PEGELONLINE](https://pegelonline.wsv.de/webservice/ueberblick) liefert ungeprüfte Rohdaten unter DL-DE-Zero-2.0. Jede Quelle erhält einen eigenen Adapter mit Einheit, Messzeit, Abrufzeit und maximalem Datenalter.
 

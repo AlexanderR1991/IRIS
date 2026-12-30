@@ -6,7 +6,7 @@ const small = matchMedia('(max-width:790px), (max-height:530px)');
 const phone = matchMedia('(max-width:640px) and (min-height:531px)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function mountGlobe({renderPins, coordinates, onReset, message}) {
+export function mountGlobe({renderPins, coordinates, onReset, message, fields}) {
   const view = {...home}, box = {};
   const textures = {}, stage = $('stage');
   let style='night', grid=false, spinning=false, animation=0, frame=0, idle;
@@ -16,7 +16,7 @@ export function mountGlobe({renderPins, coordinates, onReset, message}) {
     const {w,h,cx,cy,base}=box;
     const r=box.r=base*view.zoom;
     $('halo').style.cssText='left:'+(cx-r)+'px;top:'+(cy-r)+'px;width:'+2*r+'px;height:'+2*r+'px';
-    if (textures[style]) drawEarth($('earth'),textures[style],view,box,fast);
+    if (textures[style]) drawEarth($('earth'),textures[style],view,box,fast,fields());
     overlay($('surface'),view,box,grid);
     renderPins(view,box);
     $('pos').textContent=coordinates(view);
@@ -31,7 +31,7 @@ export function mountGlobe({renderPins, coordinates, onReset, message}) {
   function resize() {
     const w=stage.clientWidth, h=stage.clientHeight;
     const side=small.matches ? 0 : (w<=1030? 86 : Math.min(115,w*.065));
-    const cx=w/2+side, cy=h/2+(phone.matches?26:0);
+    const cx=w/2+side, cy=phone.matches && !$('detail').hidden ? h*.345 : h/2+(phone.matches?26:0);
     const base=phone.matches ? Math.min(w*.455,(h-236)/2) :
         Math.min(h*.405, (h-123)/2, w*.457-side, small.matches ? w*.45 : (w-382)/2);
     Object.assign(box,{w,h,cx,cy,base:Math.max(62,base)});
@@ -77,6 +77,10 @@ export function mountGlobe({renderPins, coordinates, onReset, message}) {
       animation=requestAnimationFrame(step);
     }
     animation=requestAnimationFrame(step);
+  }
+  function focus(point,zoom){
+    if(phone.matches)box.cy=$('detail').hidden?box.h/2+26:box.h*.345;
+    fly({...point,zoom:zoom??Math.max(1.45,view.zoom)});
   }
   const reset=()=>{onReset();fly(home);};
   $('home').onclick=reset;
@@ -167,5 +171,11 @@ export function mountGlobe({renderPins, coordinates, onReset, message}) {
   window.addEventListener('resize',resize);
   resize();
   choose(style);
-  return {stop, refresh:()=>refresh(), center:point=>fly({...point,zoom:Math.max(1.45,view.zoom)})};
+  return {stop,center:focus,
+    markers:()=>renderPins(view,box),
+    refresh:()=>{
+      if(phone.matches)box.cy=$('detail').hidden?box.h/2+26:box.h*.345;
+      refresh();
+    }
+  };
 }

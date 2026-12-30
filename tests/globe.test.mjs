@@ -79,6 +79,6 @@ test('application references existing controls, translations and local assets',(
     assert.ok(load(file).length>200);
   }
   for(const file of readdirSync(new URL('../docs/js/',import.meta.url))){
-    if(file.endsWith('.js')&&file!=='feeds.js')assert.doesNotMatch(load('js/'+file),/\bfetch\(/);
+    if(file.endsWith('.js')&&file!=='http.js')assert.doesNotMatch(load('js/'+file),/\bfetch\(/);
   }
 });

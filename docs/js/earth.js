@@ -1,3 +1,4 @@
+import {sunPosition,auroraValue} from './space.js';
 import { DEG, clamp, project } from './geo.js';
 
 // Convert the two local equirectangular maps once. Night colour is enhanced for contrast.
@@ -24,7 +25,8 @@ export function prepareTexture(image, night) {
 
 // Inverse-project visible pixels only, including when zoom crops the sphere.
 // The interactive pass samples at reduced resolution. At rest use bilinear filtering.
-export function paintSurface(image, texture, lat, lon, cx, cy, radius, fast) {
+export function paintSurface(image, texture, lat, lon, cx, cy, radius, fast, field={}) {
+  const sun=field.solar?project(sunPosition(field.time),{lat,lon}):null;
   const {w,h,pixels:src} = texture;
   const {width, height, data:out} = image;
   const a=lat*DEG, sin=Math.sin(a), cos=Math.cos(a);
@@ -57,12 +59,33 @@ export function paintSurface(image, texture, lat, lon, cx, cy, radius, fast) {
           out[target+k]=s0+(s1-s0)*t;
         }
       }
+      if(sun){
+        // Dot product with the solar vector in camera space. Blend at the terminator.
+        const altitude=x*sun.x+y*sun.y+z*sun.z;
+        const day=clamp(.5+altitude*7,0,1);
+        const dusk=Math.max(0,1-Math.abs(altitude)*32);
+        const brightness=.42+.74*day;
+        out[target]=out[target]*brightness+21*day+95*dusk;
+        out[target+1]=out[target+1]*brightness+15*day+62*dusk;
+        out[target+2]=out[target+2]*(brightness+.13)+9*dusk;
+      }
+      if(field.aurora){
+        const level=auroraValue(field.aurora,360*u/w,180*v/h);
+        // Square-root opacity lets the weaker edge of an oval remain visible.
+        if(level>0){
+          const alpha=Math.min(.91,Math.sqrt(level*.014));
+          const hot=clamp((level-12)/46,0,1);
+          out[target]=out[target]*(1-alpha)+alpha*(41+214*hot);
+          out[target+1]=out[target+1]*(1-alpha)+alpha*(255-Math.max(0,level-48)*3.6);
+          out[target+2]=out[target+2]*(1-alpha)+alpha*(160-107*hot);
+        }
+      }
       out[target+3]=255;
     }
   }
 }
 
-export function drawEarth(canvas,texture,view,box,fast) {
+export function drawEarth(canvas,texture,view,box,fast,field) {
   const {cx,cy,r,w,h}=box;
   const x = Math.max(0,Math.floor(cx-r)), y=Math.max(0,Math.floor(cy-r));
   const width = Math.min(w,Math.ceil(cx+r))-x, height = Math.min(h,Math.ceil(cy+r))-y;
@@ -72,7 +95,7 @@ export function drawEarth(canvas,texture,view,box,fast) {
   canvas.height = Math.round(height*scale);
   const ctx=canvas.getContext('2d');
   const buf=ctx.createImageData(canvas.width,canvas.height);
-  paintSurface(buf,texture,view.lat,view.lon,(cx-x)*scale,(cy-y)*scale,r*scale,fast);
+  paintSurface(buf,texture,view.lat,view.lon,(cx-x)*scale,(cy-y)*scale,r*scale,fast,field);
   ctx.putImageData(buf,0,0);
 }
 
