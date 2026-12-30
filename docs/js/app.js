@@ -2,7 +2,9 @@ import {gaugeHistory} from './history.js';
 import {catalog} from './catalog.js';
 import {LiveSource,providers} from './live.js';
 import {layers, names, searchPoints, formatPosition} from './layers.js';
-import {groupPoints} from './geo.js';
+import {mountNews} from './weltnews.js';
+import {geocode,localPlaces} from './places.js';
+import {groupPoints,pixel} from './geo.js';
 import {copy} from './copy.js';
 import {icon} from './icons.js';
 import {mountGlobe} from './navigation.js';
@@ -12,7 +14,7 @@ const compact = matchMedia('(max-width:790px), (max-height:530px)');
 const repo = 'https://github.com/AlexanderR1991/IRIS';
 const opts = new URLSearchParams(location.search);
 let lang = opts.get('lang')==='en'?'en':'de';
-let globe, selected=null, selection=[], focusBeforeDetail, matches=[], rowIndex=-1;
+let news, interest, placeController, localRows=[], globe, selected=null, selection=[], focusBeforeDetail, matches=[], rowIndex=-1;
 
 const enabled=new Set(Object.keys(layers).filter(k=>!layers[k].remote));
 const t = key => copy[key][lang==='de'?0:1];
@@ -146,7 +148,7 @@ function renderLayers(){
       if(key==='aurora'){
         tools.append(element('span','legendBar',t('field')));
         for(const [k,lat] of [['north',85],['south',-85]]){
-          tools.append(action(t(k),()=>{if(compact.matches)fold(true);globe.center({lat,lon:0},1.42);}));
+          tools.append(action(t(k),()=>{if(compact.matches)fold(true);mark(null);globe.center({lat,lon:0},1.42);}));
         }
       }else if(count){
         const caption=key==='water'?(lang==='de'?'Deutschland':'Germany'):t('display');
@@ -214,14 +216,58 @@ function paginate(container,points,option=false) {
   more.tabIndex=option?-1:0;
   next();
 }
+function mark(point){
+  interest=point;
+  $('interest').textContent=point?.place||'';
+  globe.markers();
+}
+function navigateTo(p){
+  hideSearch();$('search').blur();closeDetail(false);news.reset();news.collapse();
+  mark(p);globe.street(p,p.z);$('stage').focus({preventScroll:true});
+}
+function placeButton(p){
+  const btn=action('',()=>navigateTo(p),'result placeHit');
+  const name=element('span','',p.place);
+  name.append(element('small','',t('locate')));
+  btn.append(icon('street'),name);
+  return btn;
+}
+async function addressSearch(){
+  const q=$('search').value.trim(),out=$('places');
+  if(q.length<3)return;
+  placeController?.abort();
+  const controller=placeController=new AbortController();
+  out.replaceChildren(element('p','',t('load')));
+  try{
+    const rows=await geocode(q,lang,controller.signal);
+    if(controller.signal.aborted)return;
+    localRows=rows;
+    matches=[];rowIndex=-1;
+    $('matches').replaceChildren();$('resultTitle').textContent='';
+    out.replaceChildren(...rows.map(placeButton));
+    if(!rows.length)out.append(element('p','',t('none')));
+    out.append(link('https://www.openstreetmap.org/copyright','Photon · © OpenStreetMap contributors'));
+  }catch{
+    if(!controller.signal.aborted)out.replaceChildren(element('p','','Photon · '+t('error')),action(t('reload'),addressSearch,'smallLink'));
+  }
+}
 function search(){
+  news?.collapse();
+  placeController?.abort();
+  const q=$('search').value.trim();
+  localRows=localPlaces(q,news?.snapshot());
+  $('places').replaceChildren(...localRows.map(placeButton));
+  if(q.length>=3)$('places').append(action(t('address'),addressSearch,'lookup'));
   if(!$('detail').hidden)closeDetail(false);
   if(compact.matches)fold(true);
   rowIndex=-1;
   $('search').removeAttribute('aria-activedescendant');
   matches=searchPoints(all(),$('search').value,lang);
   paginate($('matches'),matches,true);
-  if(!matches.length)$('matches').append(element('p','',t('empty')));
+  // Keep the first keyboard target aligned with the first visible result.
+  if(matches.length&&matches.length<=5)$('results').append($('places'));
+  else $('results').prepend($('places'));
+  if(!matches.length&&!localRows.length&&q.length<3)$('matches').append(element('p','',t('empty')));
   $('resultTitle').textContent=($('search').value?t('hits'):t('browse'))+' · '+matches.length;
   $('results').hidden=false;
   $('results').scrollTop=0;
@@ -230,6 +276,7 @@ function search(){
   $('search').setAttribute('aria-expanded','true');
 }
 function hideSearch(){
+  placeController?.abort();
   $('results').hidden=true;
   $('clear').hidden=true;
   $('search').value='';
@@ -238,6 +285,7 @@ function hideSearch(){
   document.querySelector('kbd').hidden=false;
 }
 function openPoints(items){
+  news.collapse();mark(null);
   if(!$('results').hidden) focusBeforeDetail=$('search');
   else if($('detail').hidden)focusBeforeDetail=document.activeElement;
   hideSearch();$('search').blur();
@@ -251,7 +299,7 @@ function openPoints(items){
     enabled.add(selected.layer);
     setLocation(layers[selected.layer].remote?'':selected.id);
     renderLayers();
-    globe.center(selected,selected.layer==='water'?9:selected.layer==='iss'?1.1:undefined);
+    globe.center(selected,globe.getView().view.streetZoom!=null?undefined:selected.layer==='water'?9:selected.layer==='iss'?1.1:undefined);
   }
   renderDetail();
   $('detail').focus({preventScroll:true});
@@ -262,7 +310,7 @@ function renderDetail(){
     const list=element('div');
     out.replaceChildren(element('h2','',t('group')+' · '+selection.length));
     const focus=selection[0];
-    out.append(action(t('zoomGroup'),()=>{closeDetail(false);globe.center(focus,9);},'smallLink groupZoom'),list);
+    out.append(action(t('zoomGroup'),()=>{closeDetail(false);globe.street(focus,Math.min(19,(globe.getView().view.streetZoom??8)+2));},'smallLink groupZoom'),list);
     paginate(list,selection);
     return;
   }
@@ -288,6 +336,7 @@ function renderDetail(){
   if(layers[p.layer].remote==='events')out.append(element('p','limit',t('sourceNote')));
   if(p.layer==='cams') out.append(element('p','',t('cameraNote')));
   out.append(element('span','credit',p.source),link(p.url,t(p.layer==='cams'?'camera':'source'),'sourceLink'));
+  if(p.layer!=='iss')out.append(action(t('locate'),()=>{globe.street(p,14);},'smallLink'));
   if(p.layer==='weather')out.append(link(p.license,'CC BY 4.0'));
   if(p.id==='weather-eilenburg'||p.id==='water-501060')out.append(link('https://www.umwelt.sachsen.de/umwelt/infosysteme/hwims/portal/web/wasserstand-flussgebiet-105',t('river')));
   if(p.id==='site-giza'||p.id==='weather-giza')out.append(link('https://alexanderr1991.github.io/GIZA/',t('giza')));
@@ -304,6 +353,13 @@ function closeDetail(restore=true){
   }
 }
 function renderPins(view,box){
+  news?.move(view,box);
+  const target=$('interest');
+  const projected=interest&&pixel(interest,view,box);
+  target.hidden=!projected?.visible || (interest?.scope==='place' && view.streetZoom>13);
+  if(!target.hidden){
+    target.style.left=projected.x+'px';target.style.top=projected.y+'px';
+  }
   const shown=all().filter(p=>enabled.has(p.layer));
   const station=shown.find(p=>p.layer==='iss');
   if(station){shown.splice(shown.indexOf(station),1);shown.unshift(station);}
@@ -374,7 +430,9 @@ function checkFeed(){
 }
 function translate(){
   document.documentElement.lang=lang;
-  for(const id of ['layersTitle','hint','nightText'])$(id).textContent=t(id);
+  news?.locale();
+  label($('street'),t('streetText')+' · OpenStreetMap');
+  for(const id of ['layersTitle','hint','nightText','streetText','retryTiles'])$(id).textContent=t(id);
   for(const id of ['code','info','language','in','out','grid','home','rotate','clear','close','solar','coord']) label($(id),t(id));
   $('stage').setAttribute('aria-label',t('stage'));
   $('controls').setAttribute('aria-label',t('controls'));
@@ -389,7 +447,7 @@ function translate(){
   heading.id='modalHeading';
   $('explain').replaceChildren(heading,element('p','',t('tagline')),element('h3','',t('controls')),
     element('p','',t('hint')),element('h3','',t('origin')),element('p','',t('data')),element('p','',t('feed')),element('p','',t('space')),
-    element('h3','',t('method')),element('p','',t('maps')),
+    element('h3','',t('method')),element('p','',t('maps')),element('p','',t('details')),element('p','',t('newsInfo')),
     ...Object.values(providers).map(def=>link(def.url,def.label)),
     link(repo+'/blob/main/SOURCES.md',t('aboutLinks')),link(repo+'/blob/main/ROADMAP.md',t('roadmap')));
   renderLayers();
@@ -402,13 +460,19 @@ $('language').onclick=()=>{lang=lang==='de'?'en':'de';setLocation(location.hash.
 $('info').onclick=()=>{$('about').showModal();globe.stop();};
 $('dismiss').onclick=()=>$('about').close();
 $('close').onclick=()=>closeDetail();
-$('fold').onclick=()=>fold(!$('layerBody').hidden);
+$('fold').onclick=()=>{news?.collapse();fold(!$('layerBody').hidden);};
 $('browse').onclick=()=>{$('search').focus();search();};
 
 $('search').onfocus=$('search').oninput=search;
 $('search').onclick=()=>{if($('results').hidden)search();};
 $('clear').onclick=()=>{hideSearch();$('stage').focus();};
 $('search').onkeydown=e=>{
+  if(e.key==='Enter'&&rowIndex<0&&localRows.length&&(!matches.length||matches.length>5)){
+    e.preventDefault();navigateTo(localRows[0]);return;
+  }
+  if(e.key==='Enter'&&!matches.length&&$('search').value.trim().length>=3){
+    e.preventDefault();addressSearch();return;
+  }
   if(e.key==='Enter'&&matches.length){
     e.preventDefault();openPoints([matches[Math.max(0,rowIndex)]]);
   }
@@ -435,7 +499,7 @@ document.addEventListener('keydown',e=>{
     else if(!$('detail').hidden)closeDetail();
     else fold(true);
   }
-  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&document.activeElement!==$('search')){
+  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&document.activeElement?.tagName!=='INPUT'){
     e.preventDefault();$('search').focus();
   }
 });
@@ -445,7 +509,13 @@ function clock(){
   $('utc').textContent=utc(now);
 }
 buildLayers();fold(compact.matches);translate();clock();
-globe=mountGlobe({renderPins, coordinates:coord,onReset:()=>closeDetail(false),message:showMessage,fields:()=>({solar,aurora:sources.aurora.data?.grid})});
+globe=mountGlobe({renderPins, coordinates:coord,onReset:()=>{closeDetail(false);mark(null);news.reset();},message:showMessage,fields:()=>({solar,aurora:sources.aurora.data?.grid})});
+news=mountNews({globe,language:()=>lang,mark,clearPanels:()=>{closeDetail(false);if(compact.matches)fold(true);}});
+$('street').onclick=()=>{
+  const {view}=globe.getView();
+  if(view.streetZoom==null)globe.street(view,12);
+  else globe.center(view,5);
+};
 compact.addEventListener('change',()=>fold(compact.matches));
 setInterval(clock,1000);
 setInterval(checkFeed,1000);
@@ -453,3 +523,4 @@ setInterval(()=>{if(solar&&!document.hidden)globe.refresh();},60000);
 document.addEventListener('visibilitychange',checkFeed);
 const initial=catalog.find(p=>p.id===location.hash.slice(1));
 if(initial)openPoints([initial]);
+else if(opts.get('ort')==='eilenburg')navigateTo(localPlaces('Eilenburg')[0]);

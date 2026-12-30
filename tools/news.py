@@ -33,13 +33,13 @@ def locate(title, area):
         if len(matches) == 1:
             place = matches.pop()
             _, lat, lon, *_ = PLACES[place]
-            return dict(place=place, lat=lat, lon=lon, scope=scope)
+            return dict(place=place, lat=lat, lon=lon, scope=scope, basis="mention")
         if matches:
             break  # Multiple cities/countries: no arbitrary single pin.
     if area == "Welt":
         return dict(place=area, lat=None, lon=None, scope="world")
     scope, lat, lon, *_ = PLACES[area]
-    return dict(place=area, lat=lat, lon=lon, scope="country" if scope == "country" else "region")
+    return dict(place=area, lat=lat, lon=lon, basis="coverage", scope="country" if scope == "country" else "region")
 
 
 def utc(value):
@@ -104,6 +104,10 @@ def parse(data, feed, now):
         title = re.sub(r"<[^>]*>|[\u200b-\u200f\u202a-\u202e\u2066-\u2069]", "", title)
         title = unicodedata.normalize("NFC", " ".join(title.split()))
         if not url or not 5 <= len(title) <= 300:
+            continue
+        # Skip evergreen navigation and undifferentiated programme links.
+        if title.casefold() in {"meldungen", "schlagzeilen", "aktuelle pressemitteilungen des zdf",
+                                "entdecken sie das zdf-nachrichtenstudio"}:
             continue
         key = hashlib.sha256(url.encode()).hexdigest()[:20]
         articles.append(dict(id=key, source=feed["id"], date=utc(date), title=title, url=url,

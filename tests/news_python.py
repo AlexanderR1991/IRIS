@@ -45,6 +45,11 @@ class NewsTest(unittest.TestCase):
         self.assertEqual(row["scope"], "place")
         self.assertNotIn("Excluded text", str(row))
 
+    def test_coverage_is_not_a_title_location(self):
+        self.assertEqual(news.locate("Objekt in Leipzig", "Deutschland")["basis"], "mention")
+        self.assertEqual(news.locate("Neue Züge", "Leipzig")["basis"], "coverage")
+        self.assertEqual(news.parse(rss("Schlagzeilen"), TEST, NOW), [])
+
     def test_atom_and_rdf(self):
         atom = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Leipzig</title>
             <updated>2026-12-30T09:00:00Z</updated><link rel="self" href="https://example.org/self"/>
