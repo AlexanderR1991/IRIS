@@ -6,7 +6,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const CLOCK_SKEW = 5 * 60 * 1000;
 
 /** Returns the USGS generation time and earthquake epicentres in its preceding 24 h. */
-export function parseQuakes(data, now = Date.now()) {
+export function parseQuakes(data, now = Date.now(), period = DAY, minimum = 2.5) {
   const { metadata, features } = data ?? {};
   const updated = metadata?.generated;
   if (data?.type !== 'FeatureCollection' || !Array.isArray(features) ||
@@ -33,11 +33,11 @@ export function parseQuakes(data, now = Date.now()) {
     const { mag, place, time } = properties;
     if (![lon, lat, depth, mag].every(Number.isFinite) || Math.abs(lon) > 180 ||
         Math.abs(lat) > 90 || !Number.isSafeInteger(time) ||
-        time < updated - DAY || time > updated) continue;
+        time < updated - period || time > updated) continue;
 
     validRecords++;
     // USGS sometimes rounds 2.45 to 2.5 in the title. Apply our threshold to the raw value.
-    if (properties.type !== 'earthquake' || properties.status === 'deleted' || mag < 2.5) continue;
+    if (properties.type !== 'earthquake' || properties.status === 'deleted' || mag < minimum) continue;
     seen.add(id);
     points.push({
       id: 'quake-' + id, lat, lon, time, mag, depth,

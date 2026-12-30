@@ -10,6 +10,25 @@ export const EONET_DAYS = Object.freeze({fires:14, volcanoes:42, storms:14, iceb
 export const EONET_URL = API+'?category='+[...categories.keys()].join(',')+'&status=open&days='+Math.max(...Object.values(EONET_DAYS));
 const DAY = 86_400_000;
 
+// Only expose known first-party HTTPS destinations, never arbitrary event links.
+const sourceHosts=new Map(Object.entries({
+  JTWC:'www.metoc.navy.mil',IRWIN:'irwin.doi.gov',NATICE:'usicecenter.gov',
+  SIVolcano:'volcano.si.edu',EO:'earthobservatory.nasa.gov',NHC:'www.nhc.noaa.gov',
+  BYU_ICE:'www.scp.byu.edu',InciWeb:'inciweb.wildfire.gov'
+}));
+function references(sources){
+  const found=new Map();
+  for(const s of Array.isArray(sources)?sources:[]){
+    if(!sourceHosts.has(s?.id) || typeof s.url!=='string' || s.url.length>1500)continue;
+    try{
+      const u=new URL(s.url);
+      if(u.protocol==='https:' && u.host===sourceHosts.get(s.id) && !u.username && !u.password)
+        found.set(u.href,{id:s.id,url:u.href});
+    }catch{ /* Ignore invalid source links without losing the observation. */ }
+  }
+  return [...found.values()].slice(0,5);
+}
+
 function describe(layer, geometry, title) {
   const {magnitudeUnit:unit, magnitudeValue:value}=geometry;
   const valid=Number.isFinite(value) && value>0;
@@ -81,7 +100,7 @@ export function parseEvents(data, now=Date.now()) {
       .filter(s=>typeof s==='string' && /^[a-z0-9_-]{1,32}$/i.test(s)).slice(0,3) : [];
     records.set(id,{
       id,layer,lat,lon,time,title,source:['NASA EONET',...providers].join(' · '),
-      url:API+'/'+event.id,note:describe(layer,g,title),
+      references:references(event.sources),url:API+'/'+event.id,note:describe(layer,g,title),
     });
   }
   if (data.events.length && !readable) throw new Error('No readable EONET events');

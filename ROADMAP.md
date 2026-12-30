@@ -2,9 +2,13 @@
 
 Eine Frage soll den Ausbau leiten. **Was hat sich an diesem Ort verändert, und woran erkennen wir das?** Alle Ebenen teilen sich denselben Globus, dieselbe Ortsauswahl und später dieselbe Zeitachse. Die folgenden Versionen sind Vorschläge. Die verlinkten Dienste sind mögliche Quellen.
 
+## Stand 0.4 · Belege und offene Fragen
+
+Die [Titelprüfung](sources/VERA.md) berücksichtigt jetzt Agenturangaben, Verbindungen über mehrere Mediengruppen, einzelne Zahlen und Ortsnennungen. Messungen und Katalogmeldungen lassen sich über die [Gegenproben](SOURCES.md) vergleichen. Als nächster Schritt bieten sich belegbare Einzelzitate aus frei nutzbaren Primärdokumenten mit Version und Absatz an. Eine Behauptung soll sich bis zu ihrem Ursprung zurückverfolgen lassen.
+
 ## Stand 0.3 · Straße und Weltnews
 
-Die Straßenansicht und der [regionale Nachrichtenindex](sources/NEWS.md) sind eingebaut. Die [Quellenprobe](sources/VERA.md) arbeitet auf Überschriften. Nächste Schritte sind zusätzliche amtliche Lokalfeeds und nachvollziehbare Abhängigkeiten einzelner Aussagen von Primärbelegen.
+Die Straßenansicht und der [regionale Nachrichtenindex](sources/NEWS.md) sind eingebaut. Die [Quellenprobe](sources/VERA.md) arbeitet auf Überschriften.
 
 ## Stand 0.2 · Wetter und Wasserstände
 
@@ -22,7 +26,7 @@ Wir beginnen mit einer Vulkanansicht am [Kīlauea](https://www.usgs.gov/observat
 
 **Abnahme.** Eine gesperrte oder ausgefallene Vorschau lässt den Originallink erreichbar. Fehlt die Aufnahmezeit, steht dort „Zeit unbekannt“. Betreiber können eine Entfernung über das Repo anfragen.
 
-## 0.4 · Brände im Zeitverlauf untersuchen
+## Ausblick · Brände im Zeitverlauf untersuchen
 
 [NASA EONET](https://eonet.gsfc.nasa.gov/docs/v3) liefert Ereignisse, [FIRMS](https://firms.modaps.eosdis.nasa.gov/api/) liefert thermische Auffälligkeiten. Ein heißes Pixel kann mehrere Ursachen haben. IRIS unterscheidet Messpunkt, gemeldetes Ereignis und belegte Brandfläche. Ein separater Dienst übernimmt Abrufe mit API-Schlüssel und speichert nur zulässige Zeitstände. Die Website auf GitHub Pages bleibt ohne Schlüssel lauffähig.
 

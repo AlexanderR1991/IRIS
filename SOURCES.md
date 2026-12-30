@@ -12,6 +12,10 @@ Ein geöffneter [Nachrichtenfeed](sources/NEWS.md) liest einen öffentlichen Ind
 
 Erst beim Aktivieren stellt der Browser Verbindungen zu den ausgewählten Anbietern her. „Alle Live-Daten laden“ kontaktiert sechs Dienste. Diese sehen technisch bedingt die IP-Adresse. Die neun Mess- und Ereignisebenen senden keine Suchwörter, Kontodaten oder Browserstandorte. Beim Abruf einer Pegelkurve übermittelt die Seite die öffentliche Stationsnummer an PEGELONLINE. Vier Kategorien gehen gemeinsam an NASA EONET. IRIS speichert aktive Datensätze im Arbeitsspeicher des Tabs und nutzt sie bei schnellem Wiedereinschalten erneut. Beim Schließen der Seite endet die Abfrage. Für externe Inhalte gelten die jeweiligen Bedingungen.
 
+## Gegenproben
+
+Ein Klick auf den Temperaturvergleich überträgt die konfigurierte Stationskennung an IEM oder feste Stationskennungen und ein Zeitfenster an Bright Sky. [Stationsauswahl und Rechte](sources/WEATHER-CHECK.md). Erdbeben werden auf Wunsch anhand einer globalen Liste von EMSC-CSEM oder USGS verglichen. [Kataloge und Schwellen](sources/QUAKE-CHECK.md). Die Auswahl des Erdbebens bleibt lokal. Öffentliche Ereignisangaben aus Weltnews stammen bei GDACS aus dem [Global Disaster Alert and Coordination System](https://www.gdacs.org/). Die Darstellung wählt und rundet Daten und ist kein Warnsystem.
+
 ## Karten
 
 - **Nachtansicht** · [earth-night.jpg](https://github.com/vasturiano/three-globe/blob/master/example/img/earth-night.jpg) aus den Beispielen von Vasco Asturiano, three-globe, [Lizenztext des Projekts](docs/assets/LICENSE-three-globe.txt). Unveränderte Datei mit Git-Blob `6889180889423b6bcd2c9dfed5e138bcdb5e5e8b`. Im Browser werden Kontrast und Farbwirkung verstärkt. Der Kartenstand ist in dieser Datei nicht verlässlich ausgewiesen. Die Lichter sagen nichts über die aktuelle Stromversorgung oder die Tageszeit aus.

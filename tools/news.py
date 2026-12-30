@@ -4,8 +4,10 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+import gzip
 import hashlib
 import html
+import io
 import json
 from pathlib import Path
 import re
@@ -23,6 +25,40 @@ PER_FEED = 24
 NAMES = {n.casefold(): key for key, (_, _, _, *aliases) in PLACES.items()
          for n in (key, *aliases)}
 MATCH = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(NAMES, key=len, reverse=True))) + r")(?!\w)")
+WIRES = {
+    "dpa": r"dpa|DPA|Deutsche Presse-Agentur(?: dpa)?",
+    "AP": r"AP|(?:The )?Associated Press",
+    "AFP": r"AFP|afp|Agence France-Presse",
+    "Reuters": r"Reuters|REUTERS",
+    "APA": r"APA|Austria Presse Agentur",
+    "ANSA": r"ANSA",
+    "Bloomberg": r"Bloomberg",
+}
+
+
+def wire_credit(item, title):
+    """Only keep an explicit, unambiguous agency tag. Never infer it from images."""
+    credits = []
+    for node in item:
+        key = node.tag.split("}")[-1]
+        if key in ("author", "creator", "byline"):
+            text = node.findtext("{*}name") or node.text or ""
+        elif node.tag == "credit" and node.get("role", "").lower() in ("author", "writer", "byline"):
+            text = node.text or ""
+        else:
+            continue
+        if not re.search(r"©|\b(?:photo|foto|bild|image|video|graphics?)\b", text, re.I):
+            credits.append(text)
+    hits = set()
+    for name, pattern in WIRES.items():
+        # A separate byline field, or a parenthesized agency slug at a title edge.
+        # A story about Reuters, or a photographer's credit, is not a wire story.
+        slug = rf"\((?:{pattern})\)"
+        if (re.search(rf"^{slug}\s|\s{slug}$", title) or
+                any(re.search(rf"(?:^|[,;/|(])\s*(?:{pattern})\s*(?=$|[,;/|)])", c)
+                    for c in credits)):
+            hits.add(name)
+    return hits.pop() if len(hits) == 1 else None
 
 
 def locate(title, area):
@@ -83,7 +119,41 @@ def article_url(raw, feed):
         return None
 
 
+def hazard(item, now):
+    """GDACS reference locations are not boundaries. Do not infer event time from pubDate."""
+    ns = "{http://www.gdacs.org}"
+    geo = "{http://www.w3.org/2003/01/geo/wgs84_pos#}"
+    kind = item.findtext(ns+"eventtype")
+    if kind not in {"WF", "EQ", "FL", "VO", "TC", "DR"}:
+        return None
+    try:
+        lat = float(item.findtext(geo+"Point/"+geo+"lat"))
+        lon = float(item.findtext(geo+"Point/"+geo+"long"))
+    except (ValueError, TypeError):
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    country = " ".join((item.findtext(ns+"country") or "").split())[:100]
+    result = dict(place=country or "GDACS", basis="event", scope="region",
+                  lat=round(lat, 5), lon=round(lon, 5), hazard=kind)
+    if kind == "EQ":
+        start = publication(item.findtext(ns+"fromdate") or "")
+        severity = item.find(ns+"severity")
+        if (start and now-timedelta(days=7) <= start <= now+timedelta(minutes=5)
+                and severity is not None and severity.get("unit") == "M"):
+            depth = re.search(r"Depth:\s*(\d+(?:\.\d+)?)\s*km\b", severity.text or "")
+            mag = severity.get("value", "")
+            if depth and re.fullmatch(r"\d{1,2}(?:\.\d+)?", mag) and float(mag) <= 12 and float(depth[1]) <= 1000:
+                result["quake"] = dict(time=int(start.timestamp()*1000), mag=float(mag), depth=float(depth[1]))
+    return result
+
+
 def parse(data, feed, now):
+    # Some feeds (including UN Press) may return gzip even on identity requests.
+    # Bound both the response and the decompressed XML before parsing.
+    if len(data) <= LIMIT and data.startswith(b"\x1f\x8b"):
+        with gzip.GzipFile(fileobj=io.BytesIO(data)) as compressed:
+            data = compressed.read(LIMIT + 1)
     if len(data) > LIMIT or b"\0" in data or re.search(br"<!\s*(DOCTYPE|ENTITY)", data, re.I):
         raise ValueError("Unsafe or oversized XML")
     root = ET.fromstring(data)
@@ -110,8 +180,13 @@ def parse(data, feed, now):
                                 "entdecken sie das zdf-nachrichtenstudio"}:
             continue
         key = hashlib.sha256(url.encode()).hexdigest()[:20]
-        articles.append(dict(id=key, source=feed["id"], date=utc(date), title=title, url=url,
-                             **locate(title, feed["area"])))
+        article = dict(id=key, source=feed["id"], date=utc(date), title=title, url=url,
+                       **locate(title, feed["area"]))
+        if feed["id"] == "gdacs":
+            article.update(hazard(item, now) or {})
+        if wire := wire_credit(item, title):
+            article["wire"] = wire
+        articles.append(article)
     return sorted(articles, key=lambda a: a["date"], reverse=True)
 
 
@@ -157,10 +232,22 @@ def collect(feeds, now, download=fetch):
         rows = results[feed["id"]]
         status = "error" if rows is None else "ok" if rows else "empty"
         source = {k: feed[k] for k in ("id", "name", "group", "lang", "url")}
+        if feed.get("kind") == "institution":
+            source["kind"] = "institution"
+            source["area"] = feed["area"]
         count = 0
+        if feed["id"] == "gdacs" and rows:
+            # Keep two slots per event type before filling by publication time.
+            seen = {}
+            reserved, more = [], []
+            for article in rows:
+                category = article.get("hazard")
+                seen[category] = seen.get(category, 0) + 1
+                (reserved if seen[category] <= 2 else more).append(article)
+            rows = reserved + more
         for article in rows or ():
             title_key = (feed["group"], article["title"].casefold())
-            if article["url"] in urls or title_key in titles:
+            if article["url"] in urls or (feed["id"] != "gdacs" and title_key in titles):
                 continue
             urls.add(article["url"])
             titles.add(title_key)

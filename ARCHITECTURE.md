@@ -8,7 +8,13 @@ Der [Sammler](tools/news.py) verarbeitet ausschließlich das [geprüfte Register
 
 [news.js](docs/js/news.js) validiert Alter, Links und Koordinaten. [weltnews.js](docs/js/weltnews.js) folgt der Kartenansicht, sobald die Bewegung endet. Sie prüft die Hauptquelle gemeinsam mit dem Index und zusätzlichen Direktfeeds. Der [Vergleich](docs/js/review.js) arbeitet lokal auf Titeln. Ausfälle einzelner Dienste lassen den restlichen Vergleich zu. Die [Projektion](docs/js/geo.js) verwendet denselben Bildpunkt für das Kartenfenster und die Stecknadeln. [street.js](docs/js/street.js) berechnet Auflösung und Kacheln der Nahansicht.
 
-## Was in Version 0.3 zusammenarbeitet
+## Einzelangaben und Gegenproben
+
+Der [Titelvergleich](docs/js/review.js) legt pro unveränderlichem Index eine Wortliste mit Verweisen auf die Artikel an. Die Filterung bleibt lokal. Beim Öffnen setzt die Prüfung auf dem zugehörigen Stand auf. Sobald Direktfeeds eintreffen, berechnet der Browser die Auswahl auf einem neuen Stand erneut. Die angezeigten Ziffern folgen der jeweils sichtbaren Auswahl.
+
+[compare.js](docs/js/compare.js) lädt nach einem Klick entweder einen [Stationswert](docs/js/weather-check.js) oder einen [Erdbebenkatalog](docs/js/quake-check.js). Beim Wechsel der Detailansicht werden laufende Anfragen abgebrochen. Die Hauptquelle bleibt auch bei Ausfall der Vergleichsquelle sichtbar.
+
+## Was in Version 0.4 zusammenarbeitet
 
 | Aufgabe | Modul | Verantwortung |
 | --- | --- | --- |

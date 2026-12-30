@@ -17,6 +17,10 @@ export const layers = {
 export const names = (p,lang) => p.title==='Giza' && lang==='de' ? 'Gizeh' : p.title;
 export const simplify = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ß','ss').trim();
 export function searchPoints(points,query,lang) {
+  // The layer shortcut enters its exact name. Keep a webcam mentioning
+  // weather out of the list of station comparisons.
+  const key=Object.keys(layers).find(k=>simplify(layers[k][lang])===simplify(query));
+  if(key)return points.filter(p=>p.layer===key);
   const tokens=simplify(query).split(/\s+/);
   if(!tokens[0])return points;
   return points.filter(p=>{
