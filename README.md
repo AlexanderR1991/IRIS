@@ -37,7 +37,7 @@ Der Globus funktioniert ohne Anmeldung, Schlüssel, Tracking oder Kartenserver. 
 
 1. Prüfe Quelle, Nutzungsbedingungen, geografische Genauigkeit und Zeitbezug. [Quellenverzeichnis](SOURCES.md)
 2. Für einen festen Ort ergänze den [Katalog](docs/js/catalog.js). Für eine neue Kategorie registriere Farbe, Symbol und Namen in [layers.js](docs/js/layers.js) und ergänze die Katalogprüfung. [Technischer Rahmen](ARCHITECTURE.md)
-3. Ergänze einen Gegenfall und führe die Tests aus. Prüfe die Änderung auf dem Globus in beiden Sprachen. Beschreibe im Pull Request, welchen Erkenntnisgewinn der neue Punkt bringt.
+3. Ergänze einen Gegenfall. Nach Änderungen an JavaScript oder CSS mit `npm run revision` die Dateikennungen im HTML erneuern. Dann `npm test` ausführen. Prüfe die Änderung auf dem Globus in beiden Sprachen. Beschreibe im Pull Request, welchen Erkenntnisgewinn der neue Punkt bringt.
 
 ## Lokal starten
 
