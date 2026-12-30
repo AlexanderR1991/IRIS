@@ -8,34 +8,37 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>IRIS · The Eyes of Vera</title>
   <link rel="icon" href="assets/iris.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=4fc45bed29be">
+  <link rel="stylesheet" href="style.css?v=537a60b38888">
   <link rel="preload" href="assets/earth-night.jpg" as="image">
   <script type="importmap">{
   "imports": {
-    "./js/app.js": "./js/app.js?v=1a523a11ab01",
+    "./js/app.js": "./js/app.js?v=3dcd4176ec55",
     "./js/catalog.js": "./js/catalog.js?v=e22a5570f333",
-    "./js/copy.js": "./js/copy.js?v=20fb13708a11",
+    "./js/compare.js": "./js/compare.js?v=60350c8eb591",
+    "./js/copy.js": "./js/copy.js?v=bcb07165e712",
     "./js/earth.js": "./js/earth.js?v=bb572152b462",
-    "./js/eonet.js": "./js/eonet.js?v=a2da6b09c88b",
-    "./js/feeds.js": "./js/feeds.js?v=e653b3fcffc8",
+    "./js/eonet.js": "./js/eonet.js?v=3a428efc576f",
+    "./js/feeds.js": "./js/feeds.js?v=b62f5b892706",
     "./js/geo.js": "./js/geo.js?v=931d3f0154fa",
-    "./js/history.js": "./js/history.js?v=c80386f2311b",
+    "./js/history.js": "./js/history.js?v=93b386b961f0",
     "./js/http.js": "./js/http.js?v=616b898654c1",
     "./js/icons.js": "./js/icons.js?v=6cd87ea6074a",
-    "./js/layers.js": "./js/layers.js?v=35ca902c65a9",
+    "./js/layers.js": "./js/layers.js?v=fd4967f4fe6b",
     "./js/live.js": "./js/live.js?v=9260d5bbf527",
     "./js/navigation.js": "./js/navigation.js?v=3b63ec770af4",
     "./js/news.js": "./js/news.js?v=2c5544fb9ae5",
     "./js/places.js": "./js/places.js?v=c5ff38cd7dee",
-    "./js/review.js": "./js/review.js?v=625e2c5cb58c",
+    "./js/quake-check.js": "./js/quake-check.js?v=582630e8cb62",
+    "./js/review.js": "./js/review.js?v=2e585943c336",
     "./js/space.js": "./js/space.js?v=e7d0d158f821",
     "./js/street.js": "./js/street.js?v=0812394b67e9",
-    "./js/water.js": "./js/water.js?v=e0dfe3315a00",
-    "./js/weather.js": "./js/weather.js?v=ece5c9634383",
-    "./js/weltnews.js": "./js/weltnews.js?v=9d0da21bb109"
+    "./js/water.js": "./js/water.js?v=16791db43262",
+    "./js/weather-check.js": "./js/weather-check.js?v=af502683bd4a",
+    "./js/weather.js": "./js/weather.js?v=6122c796efe0",
+    "./js/weltnews.js": "./js/weltnews.js?v=3ec2d7c140b6"
   }
 }</script>
-  <script type="module" src="js/app.js?v=1a523a11ab01"></script>
+  <script type="module" src="js/app.js?v=3dcd4176ec55"></script>
 </head>
 <body>
   <main id="stage" tabindex="0" aria-label="Weltkugel" aria-describedby="hint">
@@ -95,7 +98,7 @@
       <div id="filters">
         <div class="newsTabs"><button id="regionTab"></button><button id="worldTab"></button><button id="feedTab"></button></div>
         <div class="query"><span data-icon="search"></span><input id="newsQuery" type="search" autocomplete="off"></div>
-        <div id="coverage"></div>
+        <div class="scopeBar"><div id="coverage"></div><button id="comparisonToggle" aria-pressed="false" hidden></button></div>
       </div>
       <div id="stories"></div>
       <section id="story" tabindex="-1" hidden></section>

@@ -77,7 +77,12 @@ export function gaugeChart(series,lang){
 }
 
 // Only the explicit chart request sends the selected public station ID to PEGELONLINE.
-export function gaugeHistory(id,lang){
+export function sampleAt(series,point){
+  const sample=series.groups.flat().find(p=>p.time===point.time);
+  if(!sample)return {status:'none'};
+  return {status:sample.v===point.level?'same':'changed',level:sample.v};
+}
+export function gaugeHistory(id,lang,point){
   const wrap=document.createElement('section'),button=document.createElement('button');
   wrap.className='series';
   wrap.setAttribute('aria-live','polite');
@@ -89,7 +94,16 @@ export function gaugeHistory(id,lang){
     try{
       const data=await fetchJSON(gaugeURL(id));
       const series=parseSeries(data);
-      if(wrap.isConnected)wrap.replaceChildren(gaugeChart(series,lang));
+      if(!wrap.isConnected)return;
+      const result=sampleAt(series,point);
+      const note=document.createElement('p');
+      note.className='limit';
+      note.textContent={
+        none:de?'Für diese Uhrzeit fehlt ein Vergleichswert.':'No reading at the same time.',
+        same:de?'Gleicher Wert zur selben Zeit in der WSV-Reihe.':'Same value at the same time in the WSV series.',
+        changed:(de?'Abweichender Wert zur selben Zeit in der WSV-Reihe · ':'Different value at the same time in the WSV series · ')+result.level+' cm'
+      }[result.status]+' '+(de?'Beide Angaben stammen vom selben Pegel.':'Both readings come from the same gauge.');
+      wrap.replaceChildren(gaugeChart(series,lang),note);
     }catch{
       button.disabled=false;
       button.textContent=de?'Verlauf fehlt · Erneut versuchen':'No history · Retry';

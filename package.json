@@ -2,7 +2,7 @@
   "name": "iris-earth",
   "description": "A Vera project · open-source globe",
   "type": "module",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "private": true,
   "scripts": {

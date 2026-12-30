@@ -89,7 +89,7 @@ export function parseWeather(records, now=Date.now()) {
     if (time<now-WEATHER_MAX_AGE || time>now+5*60_000) continue;
     seen.add(placeId);
     points.push({
-      ...place, layer:'weather', time, value:c.temperature_2m+' °C',
+      ...place, layer:'weather', time, temperature:c.temperature_2m, value:c.temperature_2m+' °C',
       source:'Open-Meteo', license:'https://creativecommons.org/licenses/by/4.0/',
       url:'https://open-meteo.com/en/docs#latitude='+place.lat+'&longitude='+place.lon+'&current='+variables,
       note:{de:weatherNote(c,u,'de'),en:weatherNote(c,u,'en')},

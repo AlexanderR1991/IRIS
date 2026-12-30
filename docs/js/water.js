@@ -35,7 +35,7 @@ export function parseWater(data, now = Date.now()) {
         gauges.get(number)?.time >= time) continue;
     gauges.set(number, {
       id: 'water-'+number, layer:'water', lat, lon, title, time, river,
-      value: m.value+' cm', source:'WSV · PEGELONLINE',
+      level:m.value, value: m.value+' cm', source:'WSV · PEGELONLINE',
       url:'https://pegelonline.wsv.de/gast/stammdaten?pegelnr='+number,
       note: {
         de: river+' · Pegel '+number+'. Der Wasserstand bezieht sich auf den örtlichen Pegelnullpunkt. Ungeprüfter Messwert, keine Hochwasserwarnung.',

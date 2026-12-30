@@ -14,3 +14,5 @@ Die Zeitfenster sind Auswahlgrenzen von IRIS. Der Zeitstempel bezeichnet die Ort
 [Auswahlkriterien der NASA](https://eonet.gsfc.nasa.gov/event-curation) · [Geltungsbereich](https://eonet.gsfc.nasa.gov/what-is-eonet#disclaimer). Die Meldungen können zeitlich und räumlich ungenau sein. Ein offener Eintrag ist keine Bestätigung gegenwärtiger Aktivität. Eine leere Ebene bedeutet lediglich, dass kein passender Punkt vorliegt.
 
 IRIS verwendet die öffentlichen Metadaten zur Visualisierung. Jeder Marker nennt NASA EONET und verfügbare Kürzel der [Ursprungsquellen](https://eonet.gsfc.nasa.gov/api/v3/sources). Der Link führt zum NASA-Datensatz mit den dort erfassten Belegen. Externe Bilder und Berichte bleiben bei den jeweiligen Anbietern. Die MIT-Lizenz des IRIS-Codes erstreckt sich nicht auf diese Inhalte.
+
+IRIS verlinkt in der Detailansicht die von EONET für das Ereignis genannten HTTPS-Quellen, sofern Kennung und Anbieter-Host zum hinterlegten Verzeichnis passen. Ein Quellverweis bezeichnet die Herkunft des Eintrags. Die NASA-Meldung und ihre Vorlage zählen nicht als unabhängige Beobachtungen.

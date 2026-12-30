@@ -76,3 +76,12 @@ test('one shared EONET request for four categories, with support for cancellatio
   assert.equal(mock.mock.callCount(),1);
   await assert.rejects(fetchEvents({signal:AbortSignal.abort()}),{name:'AbortError'});
 });
+
+test('Original references have to match both the agency and the HTTPS host',()=>{
+  const url='https://volcano.si.edu/volcano.cfm?vn=243018';
+  const sources=[url,url,'http://volcano.si.edu/test','javascript:alert(1)','https://volcano.si.edu.fake.org/1',
+    'https://member@volcano.si.edu','https://volcano.si.edu:9999/',null].map(url=>({id:'SIVolcano',url}));
+  sources.push({id:'NotSmithsonian',url},null);
+  const {points:[point]}=parse({...event(2,'volcanoes'),sources});
+  assert.deepEqual(point.references,[{id:'SIVolcano',url}]);
+});

@@ -20,3 +20,12 @@ test('chart accepts a constant level and rejects missing or stale series',()=>{
   assert.equal(series.low,series.high);
   for(const invalid of [null,[],[sample(10,2)],[sample(180,1),sample(150,3)]])assert.throws(()=>parseSeries(invalid,now));
 });
+
+import {sampleAt} from '../docs/js/history.js';
+test('WSV cross-check compares one instant and preserves a corrected zero',()=>{
+  const series=parseSeries([sample(0,3),sample(15,9),sample(15,0),sample(120,1)],now);
+  const at=(age,level)=>sampleAt(series,{time:now-age*60000,level});
+  assert.deepEqual(at(0,3),{status:'same',level:3});
+  assert.deepEqual(at(15,9),{status:'changed',level:0});
+  assert.deepEqual(at(1,3),{status:'none'});
+});

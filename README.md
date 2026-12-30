@@ -8,7 +8,15 @@
 
 Ziehe die Erde, wechsle zwischen Nachtbild und Reliefatlas oder drücke `/` für die Suche. Wähle einen Punkt für die Beschreibung und die Originalquelle. Eine Zahl bündelt mehrere Orte. Über **Alle Orte** erreichst du auch die Rückseite der Erde.
 
-## Straßen und Vera Weltnews · Version 0.3
+## Wie gut lässt sich eine Angabe prüfen? · Version 0.4
+
+**[Meldungen mit Vergleich öffnen](https://alexanderr1991.github.io/IRIS/?vergleich=1)** · Der Filter zeigt Titel, zu denen nach dem Abzug möglicher Übernahmen noch ein Vergleich bleibt. Schalte ihn aus, um alle Meldungen zu sehen. Unter **Was steht in welchen Titeln?** führt jede Ziffer zum zugehörigen Bericht. Der Textvergleich kann auch bei verwandten Themen anschlagen. „Offen“ bedeutet, dass ein weiterer passender Titel fehlt.
+
+- **[Wetter](sources/WEATHER-CHECK.md)** · Wetter einschalten, Eilenburg wählen und „Mit Station vergleichen“ drücken. Die Karte nennt Messort, Entfernung, Zeitpunkt und Temperaturdifferenz. Für 38 der 40 Referenzorte gibt es eine Zuordnung. Aktuelle Messwerte können fehlen.
+- **[Erdbeben](sources/QUAKE-CHECK.md)** · USGS-Punkt öffnen und „Mit EMSC vergleichen“ wählen. Bei geeigneten GDACS-Erdbebenmeldungen in Weltnews gibt es zusätzlich den Abgleich mit der USGS-Wochenliste.
+- **[Pegel](sources/WATER.md)** · Der Verlauf prüft die Messung zur selben Uhrzeit. Beide Werte stammen vom selben Pegel. Bei [NASA-Ereignissen](sources/EONET.md) führen Links zu verfügbaren Originalmeldungen.
+
+## Straßen und Vera Weltnews
 
 **[Eilenburg öffnen](https://alexanderr1991.github.io/IRIS/?ort=eilenburg)** · Mit Mausrad, Doppelklick oder zwei Fingern geht es bis Zoomstufe 19. **Straßen** öffnet die aktuelle Mitte direkt, **Nacht** und **Atlas** führen zum Globus zurück. Die Ortssuche kennt den Katalog und Städte im Nachrichtenindex. Mit „Mit Photon nach Adresse suchen“ kannst du eine Adresse gezielt nachschlagen.
 
@@ -16,7 +24,7 @@ Ziehe die Erde, wechsle zwischen Nachtbild und Reliefatlas oder drücke `/` für
 
 Klicke auf eine Meldung. Welche anderen Redaktionen schreiben darüber? Wo weichen Zahlen ab? Was bleibt nach Abzug ähnlicher Formulierungen übrig? Die **[Quellenprobe](sources/VERA.md)** vergleicht automatisch Überschriften, Veröffentlichungszeiten und bekannte Mediengruppen. Ob die Aussage stimmt, bleibt am Original zu prüfen.
 
-[78 registrierte Feeds](sources/feeds.json) · [Ortsbezug und Aktualisierung](sources/NEWS.md) · [Straßenkarte und Datenlizenz](sources/STREETS.md)
+[99 registrierte Feeds](sources/feeds.json) · [Ortsbezug und Aktualisierung](sources/NEWS.md) · [Straßenkarte und Datenlizenz](sources/STREETS.md)
 
 ## Aktuelle Daten
 
@@ -57,7 +65,7 @@ Die Website liegt vollständig in `docs/`. Vom Projektverzeichnis aus genügt ei
 python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-[Lokale Ansicht](http://127.0.0.1:8080/) · Tests mit Node.js 22 oder neuer und `npm test`. Den Sammler mit Python ab 3.11 und `python3 tests/news_python.py` prüfen. Keine Paketinstallation für Betrieb und Tests erforderlich.
+[Lokale Ansicht](http://127.0.0.1:8080/) · Tests mit Node.js 22 oder neuer und `npm test`. Den Sammler mit Python ab 3.11 und `python3 -m unittest discover -s tests -p "*_python.py"` prüfen. Keine Paketinstallation für Betrieb und Tests erforderlich.
 
 ## Wie es weitergeht
 

@@ -2,11 +2,11 @@
 // are reading suggestions. Even different publishers may cite the same wire.
 const windowMs = 48 * 3600_000;
 const ignored = new Set(`der die das den dem des ein eine eines einer einem einen und oder aber auch als fur auf aus uber unter mit bei
-nach von vom vor zum zur seit bis was wie wer warum wenn kann sind hat haben wird werden wurde nicht kein keine nun noch mehr
+nach von vom vor beim ins zum zur seit bis was wie wer warum wenn kann sind hat haben wird werden wurde nicht kein keine nun noch mehr
 sich sein ihre ihr diese dieser durch wegen laut gibt will soll sollen konnte mussten sagt meldet gegen neue neuen neues neuer
-erste heute morgen jetzt wieder gestern videos meldungen newsfeed live news aktuell ticker bilder video bericht meldung update polizei menschen mindestens jahr
+mehrere zwischen sowie ohne erste heute morgen jetzt wieder gestern videos meldungen newsfeed live news aktuell ticker bilder video bericht meldung update polizei menschen mindestens jahr
 the and for are its his her was that after with from over has says said new more this their will than they have about how why
-first but not two into may could would police people latest reports report today amid via year last one over out about more
+meeting allies leader leaders first but not two into may could would police people latest reports report today amid via year last one over out about more
 para que mas por una uno las los sus sin del son como con por tras sobre dos cuando entre quien esta este hay
 des pour pas aux les dans est son sur avec une ses qui que apres ont par sans mais cette ces vous
 della dello del chi tra alla gli che dei una per nel con sul das dos como nao mais por para uma com em
@@ -51,35 +51,43 @@ function similar(a, b) {
 // compare dates, money, ranges, or a death count against an injury count.
 function quantities(title) {
   const result = new Map();
-  title = title.replace(/\d+\s*(?:bis|to|–|-|−)\s*\d+|\d+(?:[ \u00a0]\d{3})+/giu, '…');
+  title = title.replace(/\d+\s*(?:bis|to|–|-|−|—|und|and|oder|or)\s*\d+|\d+(?:[ \u00a0]\d{3})+/giu, '…');
   const pattern = /(?<![\p{L}\d.,:/+−–-])(\d+)\s*(Tote[nr]?|Verletzte[nr]?|dead|killed|injured|Prozent|percent|%)(?!\p{L})/giu;
-  for (const [,value,word] of title.matchAll(pattern)) {
+  for (const match of title.matchAll(pattern)) {
+    const [,value,word] = match;
     const label = /^(verletzte|injured)/i.test(word) ? 0 : /^(prozent|percent|%)/i.test(word) ? 1 : 2;
-    result.set(label, result.has(label) ? null : value);
+    // Estimates, limits and repeated quantities must not become exact counts.
+    const before = title.slice(0,match.index);
+    const approx = /(?:(?<!\p{L})(?:ca\.?|mindestens|rund|etwa|circa|knapp|fast|gut|bis zu|über|unter|mehr als|weniger als|at least|around|about|up to|nearly|over|more than|fewer than|less than)|[~<>≤≥±])\s*$/iu.test(before);
+    result.set(label, result.has(label) || approx || value.length>8 ? null : value);
   }
   return result;
 }
 
+const qualifier = /\b(nicht|kein(?:e|en|er)?|dementiert|bestreitet|widerruft|not|no|denies|denied|rejects)\b/i;
+const unitName = (key,t) => [t('Verletzte','Injured'), '%', t('Tote','Deaths')][key];
 function differences(a,b,t) {
   const notes = [];
-  const other = quantities(b);
-  for (const [label, value] of quantities(a)) {
+  const other = b.numbers;
+  for (const [label, value] of a.numbers) {
     const next = other.get(label);
     if (value && next && value !== next) {
-      const unit = [t('Verletzte','Injured'), '%', t('Tote','Deaths')][label];
+      const unit = unitName(label,t);
       notes.push(unit+' · '+value+' ↔ '+next);
     }
   }
-  const qualifier = /\b(nicht|kein(?:e|en|er)?|dementiert|bestreitet|widerruft|not|no|denies|denied|rejects)\b/i;
-  if (qualifier.test(a) !== qualifier.test(b)) {
+  if (a.negative !== b.negative) {
     notes.push(t('Nur ein Titel enthält eine Verneinung', 'Only one headline contains a negation'));
   }
   return notes;
 }
 
-function overlap(original, article, words, places) {
+function overlap(a,b) {
+  const {item:original, words, places} = a;
+  const {item:article, words:other, places:local} = b;
+  if (original.basis==='mention' && article.basis==='mention' &&
+      original.scope===article.scope && original.place!==article.place) return;
   if (original.scope === 'place' && article.scope === 'place' && original.place !== article.place) return;
-  const other = terms(article.title);
   const shared = [...words.keys()].filter(w => other.has(w));
   if (shared.length < 2) return;
   const score = 2 * shared.length / (words.size + other.size);
@@ -87,7 +95,6 @@ function overlap(original, article, words, places) {
 
   // Location alone cannot establish an event. With a matching place name
   // in both titles we accept one topical term, otherwise require two.
-  const local = terms(article.place);
   const topics = shared.filter(w => !places.has(w) && !local.has(w));
   const sameTown = (original.scope === 'place' && shared.some(w => places.has(w))) ||
                    (article.scope === 'place' && shared.some(w => local.has(w)));
@@ -114,59 +121,167 @@ function question(title,t) {
   return t('Welche Beobachtung oder welches Dokument könnte die Kernaussage widerlegen?', 'What observation or document could disprove the central claim?');
 }
 
-export function review(item, snapshot, lang = 'de') {
-  const t = (de,en) => lang === 'en' || lang === 1 ? en : de;
-  const feeds = new Map(snapshot.sources.map(s => [s.id,s.group || s.id]));
-  const checked = new Set(), candidates = [];
-  const words = terms(item.title), places = terms(item.place), when = Date.parse(item.date);
-  for (const article of snapshot.items) {
-    if (!feeds.has(article.source) || article.source === item.source || !article.title?.trim()) continue;
-    if (!(Math.abs(Date.parse(article.date) - when) <= windowMs)) continue;
-    checked.add(article.source);
-    if (article.url && article.url === item.url) continue;
-    const match = overlap(item,article,words,places);
-    if (match) candidates.push({article,...match});
-  }
-
-  const matches = [], groups = new Set([feeds.get(item.source) || item.source]);
-  const seen = new Set(), examples = [item];
-  let difference = false;
-  candidates.sort((a,b) => b.score - a.score || Date.parse(b.article.date) - Date.parse(a.article.date));
-  // Give more publishers a chance before filling in likely repetitions.
-  for (const repeat of [false,true]) {
-    for (const {article,labels} of candidates) {
-      if (matches.length >= 5) break;
-      if (seen.has(article.source) || (article.url && seen.has(article.url))) continue;
-      const group = feeds.get(article.source);
-      const duplicate = examples.some(other => similar(article.title,other.title));
-      const related = groups.has(group) || duplicate;
-      if (related !== repeat) continue;
-      const notes = differences(item.title,article.title,t);
-      if (notes.length) difference = true;
-      if (groups.has(group)) notes.push(t('Gleiche Mediengruppe','Same publisher group'));
-      if (duplicate) notes.push(t('Sehr ähnlicher Wortlaut','Very similar wording'));
-      if (!notes.length) notes.push(t('Ähnliche Begriffe','Related terms')+' · '+labels);
-      matches.push({item:article,related,note:notes.join(' · ')});
-      examples.push(article);
-      groups.add(group);
-      seen.add(article.source);
-      if (article.url) seen.add(article.url);
+// One inverted index for each immutable snapshot. The list and the detail
+// panel share the same logic. No headline goes to an external search engine.
+const indexes = new WeakMap();
+export function agency(item) {
+  return ['dpa','AP','Reuters','AFP','ANSA','APA','Bloomberg'].includes(item.wire) ? item.wire : '';
+}
+function describe(item,feeds) {
+  const source=feeds.get(item.source);
+  return {item, negative:qualifier.test(item.title), words:terms(item.title), places:terms(item.place), numbers:quantities(item.title),
+    time:Date.parse(item.date), group:source?.group || item.source,
+    institution:source?.kind==='institution', wire:agency(item)};
+}
+function indexFor(snapshot) {
+  if(indexes.has(snapshot))return indexes.get(snapshot);
+  const feeds=new Map(snapshot.sources.map(s=>[s.id,s]));
+  const rows=new Map(), postings=new Map(), results=new Map();
+  for(const item of snapshot.items){
+    if(!feeds.has(item.source) || !item.title?.trim() || !Number.isFinite(Date.parse(item.date)))continue;
+    const row=describe(item,feeds);
+    rows.set(item,row);
+    for(const word of row.words.keys()){
+      if(!postings.has(word))postings.set(word,[]);
+      postings.get(word).push(row);
     }
   }
-  const remaining = matches.filter(m => !m.related).length;
-  const status = !matches.length ? 'single' : difference ? 'difference' : remaining ? 'compare' : 'shared';
-  const scope = checked.size
-    ? t('Vera vergleicht die Titel aus '+checked.size+(checked.size === 1 ? ' weiterem Feed' : ' weiteren Feeds')+' (±48 h).',
-        'Vera compares headlines from '+checked.size+(checked.size === 1 ? ' other feed' : ' other feeds')+' (±48 h).')
-    : t('Im Zeitfenster von ±48 h fehlen weitere Feeds.', 'No other feeds have headlines within ±48 h.');
-  const finding = !matches.length
-    ? t('Kein hinreichend ähnlicher Titel gefunden. Die Aussage bleibt offen.', 'No close headline match. The claim remains open.')
+  const index={feeds,rows,postings,results};
+  indexes.set(snapshot,index);
+  return index;
+}
+
+// A bridge (same outlet as A, same agency as C) can link A and C even
+// when that bridge falls outside the five displayed headlines.
+function families(rows) {
+  const parent=rows.map((_,i)=>i);
+  function find(i){
+    while(parent[i]!==i)i=parent[i];
+    return i;
+  }
+  const reasons=rows.map(()=>new Set());
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i];
+    for(let j=0;j<i;j++){
+      const b=rows[j], common=[];
+      if(a.group===b.group)common.push('group');
+      if(a.wire && a.wire===b.wire)common.push('agency');
+      if(similar(a.item.title,b.item.title))common.push('wording');
+      if(!common.length)continue;
+      parent[find(i)]=find(j);
+      for(const why of common){
+        reasons[i].add(why);reasons[j].add(why);
+      }
+    }
+  }
+  return rows.map((row,i)=>({row,root:find(i),reasons:reasons[i]}));
+}
+function comparable(item,index) {
+  if(index.results.has(item))return index.results.get(item);
+  const a=index.rows.get(item) || describe(item,index.feeds);
+  const seen=new Set(), candidates=[];
+  for(const word of a.words.keys()){
+    for(const b of index.postings.get(word)||[]){
+      if(seen.has(b))continue;
+      seen.add(b);
+      if(b.item.source===item.source || (item.url && b.item.url===item.url) ||
+        !(Math.abs(b.time-a.time)<=windowMs))continue;
+      const match=overlap(a,b);
+      if(match)candidates.push({b,...match,copy:similar(item.title,b.item.title),delta:differences(a,b,de=>de).length>0});
+    }
+  }
+  candidates.sort((x,y)=>Number(y.delta)-Number(x.delta) ||
+    Number(x.copy)-Number(y.copy) || Number(y.b.institution)-Number(x.b.institution) || y.score-x.score || y.b.time-x.b.time);
+  const links=new Set(), outlets=new Set();
+  const unique=candidates.filter(({b:{item:p}})=>{
+    if(outlets.has(p.source) || (p.url && links.has(p.url)))return false;
+    outlets.add(p.source);links.add(p.url);return true;
+  });
+  const [base,...other]=families([a,...unique.map(c=>c.b)]);
+  const used=new Set([base.root]);
+  const ranked=other.map(({row:b,root,reasons},i)=>{
+    const related=used.has(root);
+    used.add(root);
+    return {b,reasons,related,labels:unique[i].labels,delta:unique[i].delta};
+  });
+  ranked.sort((x,y)=>Number(y.delta)-Number(x.delta) || Number(x.related)-Number(y.related));
+  const shown=ranked.slice(0,5);
+  const remaining=shown.filter(row=>!row.related).length;
+  const difference=shown.some(row=>row.delta);
+  const status=!shown.length?'single':difference?'difference':remaining?'compare':'shared';
+  const result={a,shown,remaining,status};
+  index.results.set(item,result);
+  return result;
+}
+export function preview(item,snapshot) {
+  const {status,remaining,shown}=comparable(item,indexFor(snapshot));
+  return {status,remaining,count:shown.length};
+}
+
+// A repeated place, word or number is evidence only of its occurrence.
+function details(a,shown,t) {
+  const facts=[];
+  const row=(label,select)=>{
+    const repeats=[], changed=[];
+    for(const [i,{b,related}] of shown.entries()){
+      const match=select(b);
+      if(match===true && !related)repeats.push(i);
+      if(typeof match==='string')changed.push({index:i,value:match});
+    }
+    facts.push({label,repeats,changed});
+  };
+  for(const [key,value] of a.numbers){
+    if(!value)continue;
+    row(value+' '+unitName(key,t),b=>{
+      const next=b.numbers.get(key);
+      if(!next)return false;
+      if(value!==next)return next;
+      return a.negative===b.negative;
+    });
+  }
+  if(a.item.basis==='mention' && a.item.place)
+    row(a.item.place,b=>b.item.basis==='mention' && b.item.place===a.item.place);
+  // Collapse words shared by the same set of reports into a single row.
+  const sets=new Map();
+  for(const [key,word] of a.words){
+    if(a.item.basis==='mention' && a.places.has(key))continue;
+    if((key==='tote' || key==='verletzt') && a.numbers.get(key==='tote'?2:0))continue;
+    const refs=shown.flatMap(({b,related},i)=>!related && b.words.has(key)?[i]:[]);
+    const id=refs.join('/');
+    if(!sets.has(id))sets.set(id,{words:[],refs});
+    sets.get(id).words.push(word);
+  }
+  for(const {words,refs} of [...sets.values()].sort((a,b)=>b.refs.length-a.refs.length))
+    facts.push({label:words.join(' · '),repeats:refs,changed:[],terms:true});
+  return facts;
+}
+
+export function review(item,snapshot,lang='de') {
+  const t=(de,en)=>lang==='en'||lang===1?en:de;
+  const index=indexFor(snapshot);
+  const {a,shown,status,remaining}=comparable(item,index);
+  const groups=new Set([a.group]), checked=new Set();
+  for(const b of index.rows.values()){
+    if(b.item.source!==item.source && Math.abs(b.time-a.time)<=windowMs)checked.add(b.item.source);
+  }
+  const matches=shown.map(({b,related,delta,reasons,labels})=>{
+    groups.add(b.group);
+    const notes=differences(a,b,t);
+    if(related){
+      if(reasons.has('group'))notes.push(t('Gleiche Mediengruppe','Same publisher group'));
+      if(reasons.has('wording'))notes.push(t('Sehr ähnlicher Wortlaut','Very similar wording'));
+      if(reasons.has('agency'))notes.push(t('Gleiche Agentur','Same agency')+' · '+b.wire);
+    }
+    if(!notes.length)notes.push(t('Ähnliche Begriffe','Related terms')+' · '+labels);
+    return {item:b.item,related,delta,note:notes.join(' · ')};
+  });
+  const summary=!matches.length
+    ? t('Kein ähnlicher Titel im Zeitfenster. Die Aussage bleibt offen.', 'No similar headline in this time window. The claim remains open.')
     : !remaining
-      ? t('Alle Treffer teilen sich eine Mediengruppe oder haben sehr ähnlichen Wortlaut.',
-          'All matches share a publisher group or have very similar wording.')
-      : t('Nach Abzug gleicher Mediengruppen und ähnlicher Titel '+(remaining === 1 ? 'bleibt ein Treffer' : 'bleiben '+remaining+' Treffer')+'. Unabhängigkeit offen.',
-          (remaining === 1 ? 'One match remains' : remaining+' matches remain')+' after excluding repeated publisher groups and similar wording. Independence unknown.');
-  const summary = scope+' '+finding;
+      ? t('Alle Treffer teilen möglicherweise denselben Ursprung.', 'All matches may share a common origin.')
+      : t('Nach Abzug möglicher Übernahmen '+(remaining===1?'bleibt ein Titel':'bleiben '+remaining+' Titel')+' zum Vergleich. Unabhängigkeit offen.',
+          (remaining===1?'One headline remains':remaining+' headlines remain')+' after possible repeats are excluded. Independence unknown.');
+  const difference=status==='difference';
   const questions = [difference
     ? t('Geht es um dieselbe Aussage, denselben Ort und denselben Zeitpunkt? Könnte ein neuer Stand den Unterschied erklären?',
         'Are the claim, location and time the same? Could an update explain the difference?')
@@ -174,5 +289,5 @@ export function review(item, snapshot, lang = 'de') {
   questions.push(matches.length
     ? t('Welche eigenen Belege bleiben, wenn die Berichte dieselbe Agenturmeldung übernehmen?', 'What original evidence remains if these reports reuse the same wire story?')
     : t('Wer könnte den Vorgang unabhängig vor Ort belegen?', 'Who could independently document the event on site?'));
-  return {summary,questions,matches,checked:checked.size,groups:groups.size,status};
+  return {summary,questions,matches,checked:checked.size,groups:groups.size,status,remaining,facts:details(a,shown,t)};
 }

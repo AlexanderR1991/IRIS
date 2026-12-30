@@ -1,3 +1,4 @@
+import {comparePoint} from './compare.js';
 import {gaugeHistory} from './history.js';
 import {catalog} from './catalog.js';
 import {LiveSource,providers} from './live.js';
@@ -14,7 +15,7 @@ const compact = matchMedia('(max-width:790px), (max-height:530px)');
 const repo = 'https://github.com/AlexanderR1991/IRIS';
 const opts = new URLSearchParams(location.search);
 let lang = opts.get('lang')==='en'?'en':'de';
-let news, interest, placeController, localRows=[], globe, selected=null, selection=[], focusBeforeDetail, matches=[], rowIndex=-1;
+let detailRequest, news, interest, placeController, localRows=[], globe, selected=null, selection=[], focusBeforeDetail, matches=[], rowIndex=-1;
 
 const enabled=new Set(Object.keys(layers).filter(k=>!layers[k].remote));
 const t = key => copy[key][lang==='de'?0:1];
@@ -305,6 +306,7 @@ function openPoints(items){
   $('detail').focus({preventScroll:true});
 }
 function renderDetail(){
+  detailRequest?.abort();
   const p=selected, out=$('content');
   if(!p){
     const list=element('div');
@@ -331,7 +333,12 @@ function renderDetail(){
     if(p.layer==='quakes')out.append(element('p','',t('depth')+' '+p.depth.toFixed(1)+' km'),
       element('span','location',t('time')+' '+utc(source.data.updated)+' UTC'));
   }
-  if(p.layer==='water')out.append(gaugeHistory(p.id,lang));
+  if(p.layer==='water')out.append(gaugeHistory(p.id,lang,p));
+  if(source && (p.layer==='weather'||p.layer==='quakes'||p.references?.length)){
+    detailRequest=new AbortController();
+    const check=comparePoint(p,lang,detailRequest.signal);
+    if(check)out.append(check);
+  }
   if(p.note)out.append(element('p','',p.note[lang]));
   if(layers[p.layer].remote==='events')out.append(element('p','limit',t('sourceNote')));
   if(p.layer==='cams') out.append(element('p','',t('cameraNote')));
@@ -343,6 +350,7 @@ function renderDetail(){
 }
 function closeDetail(restore=true){
   if($('detail').hidden)return;
+  detailRequest?.abort();
   selected=null;selection=[];setLocation();
   $('detail').hidden=true;$('panel').hidden=false;
   if(compact.matches)fold(true);
