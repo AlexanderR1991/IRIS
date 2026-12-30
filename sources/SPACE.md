@@ -6,7 +6,7 @@
 
 ## Polarlicht
 
-Die [NOAA-Vorhersage](https://www.swpc.noaa.gov/products/aurora-30-minute-forecast) verwendet das OVATION-Modell. Das [Raster](https://services.swpc.noaa.gov/json/ovation_aurora_latest.json) enthält 360 Längen und 181 Breiten. Die Ortswerte sind Modellstärken. Grün steht für schwächere, Gelb bis Rot für stärkere Aktivität. Für den Farbverlauf interpoliert IRIS benachbarte Werte und erhöht die Sichtbarkeit schwacher Bereiche. Fehlende Zellen bleiben transparent. Weniger als 99 Prozent gültige Zellen führen zur Ablehnung der Antwort.
+Die [NOAA-Vorhersage](https://www.swpc.noaa.gov/products/aurora-30-minute-forecast) verwendet das OVATION-Modell. Das [Raster](https://services.swpc.noaa.gov/json/ovation_aurora_latest.json) enthält 360 Längen und 181 Breiten. Die Ortswerte sind Modellstärken. Grün steht für schwächere, Gelb bis Rot für stärkere Aktivität. Für den Farbverlauf interpoliert IRIS benachbarte Werte und passt die Deckkraft an. Unterhalb von zwölf Modelleinheiten wird die Deckkraft zusätzlich mit Wert geteilt durch zwölf gewichtet. So bleiben sehr schwache Signale dezent. Fehlende Zellen bleiben transparent. Weniger als 99 Prozent gültige Zellen führen zur Ablehnung der Antwort.
 
 IRIS fragt alle fünf Minuten ab. Die Anzeige nennt den Prognosezeitpunkt in UTC. Eingangsbeobachtungen älter als zwei Stunden und Prognosen mehr als 30 Minuten nach ihrem Bezugszeitpunkt werden ausgeblendet. Der übliche Vorlauf ist laut NOAA 30 bis 90 Minuten, bei Ersatzdaten kann er entfallen. Helligkeit vor Ort, Bewölkung und Blickrichtung beeinflussen die tatsächliche Sichtbarkeit. Der Farbwert ist keine persönliche Sichtungswahrscheinlichkeit.
 

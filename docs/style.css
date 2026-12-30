@@ -251,3 +251,22 @@ footer{bottom:36px;font:13px/1.5 var(--mono);letter-spacing:.025em;color:#a9bad0
 @media(min-width:791px) and (max-width:1030px){.pickRow.inlinePick{right:40px}.layerName{font-size:13px}}
 @media(min-width:791px) and (max-height:730px){.layer{padding-block:4px}.layer .state{margin-top:0}}
 @media(max-width:640px){.pickRow.inlinePick{right:46px}}
+
+.series button{color:#acd7ff;font-size:13px;font-weight:550;margin-top:14px;padding:10px;width:100%;border-radius:8px;background:#568ae823}
+.series button:hover{background:#568ae83d}
+.hydro{margin:15px 0 12px;border-block:1px solid var(--line);padding:12px 0 10px}
+.hydro figcaption{font-size:12px;color:#b1c6df;margin-bottom:3px}
+.hydro strong{font-size:14px;font-weight:500;color:#e3effe}
+.hydro svg{width:100%;height:auto;margin:6px auto 0}
+.hydro div{display:flex;justify-content:space-between;font:11px var(--mono);color:#bfcee2}
+.hydro small{color:#efc98c;display:block;padding-top:7px}
+@media(min-height:851px) and (min-width:791px){
+  .layer{padding-block:6px}
+  #panel:not(.collapsed) #fold{padding-block:15px}
+}
+#panel:not(.collapsed) #fold{background:#101b2c}
+@media(max-height:850px) and (min-width:791px){
+  #picker{margin-top:7px}
+  #enable{margin-top:7px}
+  .layer{padding-block:5px}
+}

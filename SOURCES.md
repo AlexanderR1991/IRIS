@@ -4,7 +4,7 @@
 
 [Wetter · Open-Meteo](sources/WEATHER.md) · [Pegel · WSV](sources/WATER.md) · [Naturereignisse · NASA](sources/EONET.md) · [Polarlicht, ISS und Sonnenstand](sources/SPACE.md)
 
-Erst beim Aktivieren stellt der Browser Verbindungen zu den ausgewählten Anbietern her. „Alle Live-Daten laden“ kontaktiert sechs Dienste. Diese sehen technisch bedingt die IP-Adresse. IRIS sendet keine Suchwörter, Kontodaten oder Browserstandorte. Vier Kategorien gehen gemeinsam an NASA EONET. IRIS speichert aktive Datensätze im Arbeitsspeicher des Tabs und nutzt sie bei schnellem Wiedereinschalten erneut. Beim Schließen der Seite endet die Abfrage. Für externe Inhalte gelten die jeweiligen Bedingungen.
+Erst beim Aktivieren stellt der Browser Verbindungen zu den ausgewählten Anbietern her. „Alle Live-Daten laden“ kontaktiert sechs Dienste. Diese sehen technisch bedingt die IP-Adresse. IRIS sendet keine Suchwörter, Kontodaten oder Browserstandorte. Beim Abruf einer Pegelkurve übermittelt die Seite die öffentliche Stationsnummer an PEGELONLINE. Vier Kategorien gehen gemeinsam an NASA EONET. IRIS speichert aktive Datensätze im Arbeitsspeicher des Tabs und nutzt sie bei schnellem Wiedereinschalten erneut. Beim Schließen der Seite endet die Abfrage. Für externe Inhalte gelten die jeweiligen Bedingungen.
 
 ## Karten
 

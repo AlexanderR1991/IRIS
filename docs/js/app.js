@@ -1,3 +1,4 @@
+import {gaugeHistory} from './history.js';
 import {catalog} from './catalog.js';
 import {LiveSource,providers} from './live.js';
 import {layers, names, searchPoints, formatPosition} from './layers.js';
@@ -99,7 +100,7 @@ function statusFor(key,source){
     if(key==='water')return lang==='de'?'WSV · Bundeswasserstraßen':'WSV · German waterways';
     if(key==='quakes')return 'USGS · M ≥ 2.5';
     if(key==='iss')return t('simulation')+' · 15 s';
-    if(key==='aurora')return 'NOAA · '+t('forecast');
+    if(key==='aurora')return t('forecast')+' · OVATION';
     return 'NASA EONET · '+(lang==='de'?'offen':'open');
   }
   if(!data)return source.controller?t('load'):t('error');
@@ -135,7 +136,7 @@ function renderLayers(){
     const status=btn.querySelector('.state');
     status.textContent=statusFor(key,src);
     status.classList.toggle('bad',src.failure&&!src.controller);
-    btn.title=src.config.label+' · '+(def.remote==='events'?t('sourceNote'):t('feed'));
+    btn.title=src.config.label+(def.remote==='events'?' · '+t('sourceNote'):'');
     const tools=btn.nextElementSibling;
     if(!on){tools.hidden=true;tools.classList.remove('inlinePick');continue;}
     tools.replaceChildren();
@@ -282,6 +283,7 @@ function renderDetail(){
     if(p.layer==='quakes')out.append(element('p','',t('depth')+' '+p.depth.toFixed(1)+' km'),
       element('span','location',t('time')+' '+utc(source.data.updated)+' UTC'));
   }
+  if(p.layer==='water')out.append(gaugeHistory(p.id,lang));
   if(p.note)out.append(element('p','',p.note[lang]));
   if(layers[p.layer].remote==='events')out.append(element('p','limit',t('sourceNote')));
   if(p.layer==='cams') out.append(element('p','',t('cameraNote')));

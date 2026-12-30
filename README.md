@@ -21,7 +21,7 @@ Ziehe die Erde, wechsle zwischen Nachtbild und Reliefatlas oder drücke `/` für
 | [ISS](sources/SPACE.md) | Berechnete Bodenposition, Höhe und Geschwindigkeit | 15 s |
 | [Polarlicht](sources/SPACE.md) | NOAA-Prognose als modellierte Fläche über beiden Polen | 5 min |
 
-**Beispiel für Sachsen** · Schalte Wetter und Pegel ein. Suche zuerst „Eilenburg“ und dann „Dresden“. Das Wetter ist ein Modellwert, der Elbpegel eine Messung. Die Mulde gehört hier zum sächsischen Messnetz. Den Verweis auf die amtlichen Muldewerte findest du bei Eilenburg.
+**Beispiel für Sachsen** · Schalte Wetter und Pegel ein. Suche zuerst „Eilenburg“ und dann „Dresden“. Das Wetter ist ein Modellwert, der Elbpegel eine Messung. Über „24-Stunden-Verlauf laden“ öffnest du die Messreihe des gewählten Pegels. Die Mulde gehört hier zum sächsischen Messnetz. Den Verweis auf die amtlichen Muldewerte findest du bei Eilenburg.
 
 ## Lokaler Katalog
 

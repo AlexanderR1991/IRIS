@@ -73,7 +73,7 @@ export function paintSurface(image, texture, lat, lon, cx, cy, radius, fast, fie
         const level=auroraValue(field.aurora,360*u/w,180*v/h);
         // Square-root opacity lets the weaker edge of an oval remain visible.
         if(level>0){
-          const alpha=Math.min(.91,Math.sqrt(level*.014));
+          const alpha=Math.min(.91,Math.sqrt(level*.014))*Math.min(1,level/12);
           const hot=clamp((level-12)/46,0,1);
           out[target]=out[target]*(1-alpha)+alpha*(41+214*hot);
           out[target+1]=out[target+1]*(1-alpha)+alpha*(255-Math.max(0,level-48)*3.6);
