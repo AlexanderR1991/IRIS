@@ -1,0 +1,23 @@
+export const copy = {
+  stage:['Interaktive Weltkugel','Interactive globe'],
+  hint:['Ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen. Mit der Tastatur Pfeile, Plus, Minus und Pos1 verwenden.','Drag to rotate and use the wheel or pinch to zoom. Keyboard controls are arrows, plus, minus and Home.'],
+  search:['Ort oder Quelle suchen','Search places or sources'], browse:['Alle Orte','All places'], hits:['Treffer','Results'],
+  code:['Quellcode','Source code'], language:['Switch to English','Auf Deutsch wechseln'],
+  info:['Über IRIS und die Daten','About IRIS and the data'], layersTitle:['Ebenen','Layers'], nightText:['Nacht','Night'],
+  clear:['Suche schließen','Close search'], close:['Schließen','Close'], reload:['Erdbeben neu laden','Refresh earthquakes'],
+  in:['Vergrößern','Zoom in'], out:['Verkleinern','Zoom out'], home:['Ansicht zurücksetzen','Reset view'],
+  grid:['Gradnetz','Graticule'],rotate:['Erdrotation ein oder aus','Toggle rotation'],coord:['Mittelpunkt der Ansicht','View centre'],
+  load:['USGS wird abgefragt …','Contacting USGS …'], error:['USGS · Keine aktuellen Daten','USGS · No recent data'],
+  loading:['Karte wird geladen …','Loading map …'], mapError:['Karte nicht verfügbar. Ortsliste und Quellen bleiben zugänglich.','Map unavailable. The place list and sources are still available.'],
+  group:['Orte in dieser Region','Places in this area'], empty:['Kein passender Ort. Suche zum Beispiel nach Gizeh oder ESO.','No matches. Try Giza or ESO.'],
+  camera:['Zur Webcam','Open webcam page'], source:['Zur Originalquelle','Open source page'],
+  cameraNote:['Das Bild öffnet sich beim Betreiber. Der Punkt markiert das Motiv oder die Region.','The image opens on the operator’s website. The point marks the subject or area.'],
+  giza:['Gizeh in 3D erkunden','Explore Giza in 3D'], depth:['Tiefe','Depth'],
+  origin:['Orte und Quellen','Places and sources'], method:['Karten und Code','Maps and code'],
+  controls:['Steuerung','Controls'], time:['Datenstand','Feed time'],
+  tagline:['IRIS ist der offene Globus von Vera. Wähle einen Punkt, um seinen Ort und seine Quelle zu prüfen. Zahlen auf der Karte fassen nahe Punkte zusammen.','IRIS is Vera’s open globe. Select any marker to inspect the location and its source. Numbers group nearby points.'],
+  data:['Der Ortskatalog vom 30.12.2026 enthält eine Auswahl. Die Punkte dienen der Orientierung. Kamerabilder öffnest du direkt beim jeweiligen Betreiber.','The catalogue of 30 Dec 2026 is a selection. Locations are approximate. Camera images open on the operators’ sites.'],
+  feed:['Die Erdbeben-Ebene ruft beim Einschalten die letzten 24 Stunden ab Magnitude 2,5 direkt beim USGS ab. Sie aktualisiert sich alle fünf Minuten bei sichtbarem Tab. Das ist kein Warnsystem.','When enabled, the earthquake layer contacts USGS directly for the last 24 hours at magnitude 2.5 or greater. It refreshes every five minutes while visible. This is not a warning service.'],
+  maps:['Das Nachtbild ist eine feste Aufnahme. Das Relief zeigt eine stilisierte Ansicht mit vereinfachten Grenzen. Die Uhr zeigt die aktuelle Weltzeit.','The night map is a fixed image. Relief is a stylised view with generalised borders. The clock shows current UTC.'],
+  aboutLinks:['Quellen und Lizenzen','Sources and licences'], roadmap:['Ausbauplan','Roadmap']
+};
