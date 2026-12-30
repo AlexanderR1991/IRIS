@@ -1,0 +1,66 @@
+name: Vera Weltnews
+on:
+  schedule:
+    - cron: '14,44 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/weltnews.yml'
+      - 'tools/news.py'
+      - 'sources/feeds.json'
+permissions:
+  contents: read
+concurrency:
+  group: iris-weltnews
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.repository == 'AlexanderR1991/IRIS' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 tools/news.py --output news.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: headlines
+          path: news.json
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: headlines
+      - name: Validate index and update only the generated snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test -f news.json && test ! -L news.json
+          test "$(wc -c < news.json)" -lt 6000000
+          jq -e '(.items | length > 0) and ([.sources[] | select(.count > 0)] | length >= 3)' news.json >/dev/null
+          git init -q -b weltnews
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- news.json
+          git commit -qm "Vera Weltnews · aktueller Feedindex"
+          gh auth setup-git
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          branch=refs/heads/weltnews
+          old=$(git ls-remote origin "$branch" | cut -f1)
+          if [ -n "$old" ]; then
+            git fetch --no-tags --depth=1 origin "$branch"
+            test "$(git ls-tree --name-only FETCH_HEAD)" = news.json
+            test "$(git log -1 --format=%s FETCH_HEAD)" = 'Vera Weltnews · aktueller Feedindex'
+          fi
+          git push --force-with-lease="$branch:$old" origin "HEAD:$branch"
