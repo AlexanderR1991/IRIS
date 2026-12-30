@@ -15,3 +15,7 @@ Der [Adapter](../docs/js/water.js) liest aus der [REST-API](https://pegelonline.
 - Eine fehlende Station erlaubt keine Aussage zum Wasserstand. Das Netz erfasst vor allem Bundeswasserstraßen. Für die Mulde in Sachsen ist das [Landeshochwasserzentrum](https://www.umwelt.sachsen.de/umwelt/infosysteme/hwims/portal/web/wasserstand-pegel-560021) zuständig. Dessen [Messwertdownload](https://www.umwelt.sachsen.de/umwelt/infosysteme/hwims/portal/web/download-von-messwerten) erfordert ein Konto.
 
 [Tests mit gültigen, fehlenden, gestörten und veralteten Messungen](../tests/water.test.mjs)
+
+## Verlauf der letzten 24 Stunden
+
+Die Schaltfläche in einer Pegelkarte sendet die ausgewählte öffentliche Stationsnummer an PEGELONLINE und lädt die [Messreihe](https://pegelonline.wsv.de/webservices/rest-api/v2/stations/501060/W/measurements.json?start=P1D) einmalig. Die waagerechte Achse umfasst 24 Stunden bis zum Abruf, die senkrechte Achse die Spanne der vorhandenen Messwerte in cm. Die Spanne wird pro Station skaliert. Ein Punkt entspricht einer Messung, die Linie verbindet Nachbarn. Bei mehr als dem 1,5-Fachen des mittleren Abstands (Median) oder einer Pause über 90 Minuten bleibt eine Lücke. IRIS ergänzt keine fehlenden Beobachtungen. Die Kurve kann bereits einen neueren Wert als der vorherige Sammelabruf enthalten.
