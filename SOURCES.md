@@ -1,5 +1,11 @@
 # Quellen und Grenzen · Sources and limits
 
+## Zugeschaltete Daten
+
+[Wetter · Open-Meteo](sources/WEATHER.md) · [Pegel · WSV](sources/WATER.md) · [Naturereignisse · NASA](sources/EONET.md) · [Polarlicht, ISS und Sonnenstand](sources/SPACE.md)
+
+Erst beim Aktivieren stellt der Browser Verbindungen zu den ausgewählten Anbietern her. „Alle Live-Daten laden“ kontaktiert sechs Dienste. Diese sehen technisch bedingt die IP-Adresse. IRIS sendet keine Suchwörter, Kontodaten oder Browserstandorte. Vier Kategorien gehen gemeinsam an NASA EONET. IRIS speichert aktive Datensätze im Arbeitsspeicher des Tabs und nutzt sie bei schnellem Wiedereinschalten erneut. Beim Schließen der Seite endet die Abfrage. Für externe Inhalte gelten die jeweiligen Bedingungen.
+
 ## Karten
 
 - **Nachtansicht** · [earth-night.jpg](https://github.com/vasturiano/three-globe/blob/master/example/img/earth-night.jpg) aus den Beispielen von Vasco Asturiano, three-globe, [Lizenztext des Projekts](docs/assets/LICENSE-three-globe.txt). Unveränderte Datei mit Git-Blob `6889180889423b6bcd2c9dfed5e138bcdb5e5e8b`. Im Browser werden Kontrast und Farbwirkung verstärkt. Der Kartenstand ist in dieser Datei nicht verlässlich ausgewiesen. Die Lichter sagen nichts über die aktuelle Stromversorgung oder die Tageszeit aus.
@@ -19,4 +25,4 @@ Das Einschalten stellt eine Verbindung zum USGS her. Dabei erhält der Dienst te
 
 ## English summary
 
-The [MIT licence](LICENSE) covers IRIS code. See the map and third-party credits above. Night imagery and terrain are static visual references. Place markers are approximate. Camera images remain on their operators’ websites. Enabling earthquakes sends a direct request to USGS and repeats every five minutes while the tab is visible. Results can change. This is not a warning service.
+The [MIT licence](LICENSE) covers IRIS code. See the map and third-party credits above. Night imagery and terrain are static visual references. Place markers are approximate. Camera images remain on their operators’ websites. Each optional live layer contacts its source directly. Enabling all layers contacts six providers. The data include measurements, model outputs and last reported locations with different timestamps. This is not a warning service.

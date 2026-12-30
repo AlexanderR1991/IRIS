@@ -8,16 +8,30 @@
 
 Ziehe die Erde, wechsle zwischen Nachtbild und Reliefatlas oder drücke `/` für die Suche. Wähle einen Punkt für die Beschreibung und die Originalquelle. Eine Zahl bündelt mehrere Orte. Über **Alle Orte** erreichst du auch die Rückseite der Erde.
 
-## Was heute funktioniert
+## Aktuelle Daten · Version 0.2
 
-| Ebene | Inhalt in 0.1 | Zeitbezug |
+Öffne **Ebenen → Live-Daten**. Aktiviere eine Quelle einzeln oder wähle **Alle Live-Daten laden**. Das Fadenkreuz neben der Raumstation richtet die Ansicht auf die ISS. Bei Polarlicht kannst du zwischen Nord- und Südpol wechseln. Das Sonnensymbol unten zeigt die aktuelle Tag-Nacht-Grenze.
+
+| Ebenen | Bedeutung | Erneuter Abruf bei sichtbarem Tab |
+| --- | --- | --- |
+| [Wetter](sources/WEATHER.md) | Open-Meteo-Modell an 40 Orten, darunter Eilenburg und Gizeh | 15 min |
+| [Pegel](sources/WATER.md) | WSV-Messwerte an deutschen Bundeswasserstraßen | 10 min |
+| Erdbeben | USGS ab Magnitude 2,5 in 24 Stunden | 5 min |
+| [Feuer, Stürme, Vulkane, Eisberge](sources/EONET.md) | Letzte gemeldete Punkte aus offenen NASA-Einträgen. Zeitfenster je nach Kategorie 14 bis 42 Tage | 30 min |
+| [ISS](sources/SPACE.md) | Berechnete Bodenposition, Höhe und Geschwindigkeit | 15 s |
+| [Polarlicht](sources/SPACE.md) | NOAA-Prognose als modellierte Fläche über beiden Polen | 5 min |
+
+**Beispiel für Sachsen** · Schalte Wetter und Pegel ein. Suche zuerst „Eilenburg“ und dann „Dresden“. Das Wetter ist ein Modellwert, der Elbpegel eine Messung. Die Mulde gehört hier zum sächsischen Messnetz. Den Verweis auf die amtlichen Muldewerte findest du bei Eilenburg.
+
+## Lokaler Katalog
+
+| Ebene | Inhalt | Zeitbezug |
 | --- | --- | --- |
 | Webcams | 13 Links zu öffentlichen Natur- und Himmelskameras | Aufnahmezeit und Verfügbarkeit beim Betreiber |
 | Sternwarten | 12 astronomische Standorte | Ortskatalog |
 | Welterbe | 15 Orte mit UNESCO-Eintrag, darunter Gizeh | Ortskatalog |
-| Erdbeben | USGS-Epizentren mit Magnitude ab 2,5 und Tiefe | Auf Wunsch die letzten 24 Stunden zum Datenstand |
 
-Der Globus funktioniert ohne Anmeldung, Schlüssel, Tracking oder Kartenserver. Die beiden Grundkarten sind statisch. Die Erdbebenabfrage erfolgt direkt vom Browser zum USGS, sobald du die Ebene aktivierst. Die anderen Links öffnen externe Seiten erst auf Klick. **IRIS ist kein Warnsystem.**
+Der Globus funktioniert ohne Anmeldung, Schlüssel, Tracking oder Kartenserver. Die beiden Grundkarten sind statisch. Aktivierte Live-Ebenen kontaktieren die Anbieter direkt. **IRIS ist kein Warnsystem.**
 
 ## Eine neue Ebene beitragen
 

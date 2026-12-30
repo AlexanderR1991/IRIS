@@ -1,12 +1,14 @@
 # Ein Globus für alle Ebenen
 
-Die Website lädt zuerst lokale Karten und Orte. Ein Ausfall des USGS darf diese Ansicht nicht unterbrechen. Es gibt keinen serverseitigen Prozess, der Besucher oder Bewegungen protokolliert. Der Quelltext in `docs/` ist gleichzeitig die veröffentlichte Anwendung.
+Die Website lädt zuerst lokale Karten und Orte. Ein Ausfall eines externen Dienstes darf diese Ansicht nicht unterbrechen. Es gibt keinen serverseitigen Prozess, der Besucher oder Bewegungen protokolliert. Der Quelltext in `docs/` ist gleichzeitig die veröffentlichte Anwendung.
 
-## Was in Version 0.1 zusammenarbeitet
+## Was in Version 0.2 zusammenarbeitet
 
 | Aufgabe | Modul | Verantwortung |
 | --- | --- | --- |
 | Ortsverzeichnis | [catalog.js](docs/js/catalog.js) | Stabile IDs, Standort, zweisprachiger Text, Betreiberlink |
+| Datenabruf | [http.js](docs/js/http.js), [live.js](docs/js/live.js) | Abbruch, Fristen, Aktualisierung pro Anbieter |
+| Quellen | [Wetter](docs/js/weather.js), [Pegel](docs/js/water.js), [NASA](docs/js/eonet.js), [Weltraum](docs/js/space.js) | Getrennte Datenprüfungen und Zeitbezüge |
 | Erdbebendaten | [feeds.js](docs/js/feeds.js) | Abruf, Prüfung der Zeit, Koordinatenfolge, Einheiten, Dubletten |
 | Ebenen und Suche | [layers.js](docs/js/layers.js) | Namen, Farben, Symbole, lokale Suche |
 | Geometrie | [geo.js](docs/js/geo.js) | Projektion, Hemisphäre, Gruppierung im Bildschirmraum |
@@ -25,9 +27,15 @@ Die Website lädt zuerst lokale Karten und Orte. Ein Ausfall des USGS darf diese
 }
 ```
 
-Breite und Länge sind Grad mit Nord und Ost positiv. Import aus GeoJSON dreht die Reihenfolge von `[lon, lat]` in benannte Felder. Ein fester Ort hat keine künstliche Messzeit. Die Suche zeigt auch ausgeblendete Ortskategorien und aktiviert sie bei Auswahl. Die Erdbebensuche setzt voraus, dass die Ebene aktiv ist. Nur feste Standorte erhalten dauerhafte Direktlinks über die ID im URL-Fragment.
+Breite und Länge sind Grad mit Nord und Ost positiv. Import aus GeoJSON dreht die Reihenfolge von `[lon, lat]` in benannte Felder. Ein fester Ort hat keine künstliche Messzeit. Die Suche zeigt auch ausgeblendete Ortskategorien und aktiviert sie bei Auswahl. Die Suche berücksichtigt dynamische Daten nur bei aktiven Ebenen. Nur feste Standorte erhalten dauerhafte Direktlinks über die ID im URL-Fragment.
 
-### Erste dynamische Ebene
+### Gemeinsamer Ablauf für dynamische Daten
+
+Ein Eintrag in `providers` enthält `load({signal})`, Zeitabstand, maximale Gültigkeit und optional ein Höchstalter je Datenpunkt. Jeder Adapter liefert `{updated, points}` mit Herkunft und Zeit pro Punkt. NOAA liefert zusätzlich ein Feld und einen Prognosezeitpunkt. Für NASA zählt das Abrufalter zusammen mit der Zeit je Einzelmeldung.
+
+Eine einzige Instanz von `LiveSource` pro Anbieter verhindert parallele Abrufe derselben Quelle. Sobald die letzte zugehörige Ebene ausgeschaltet ist, stoppt der Abruf. Ein frischer Stand darf bis zur nächsten regulären Aktualisierung im Speicher bleiben. Bei einem Fehler verschwinden die betroffenen Marker. Ein aktiver, leerer Datensatz bleibt von diesem Zustand unterscheidbar. Fällige Abrufe pausieren bei verborgenem Tab. Jeder weitere Adapter braucht Tests für Zeit, fehlende Werte und Einheiten sowie eine Beschreibung in `sources/`.
+
+### Beispiel USGS
 
 `fetchQuakes({signal})` gibt `{updated, points}` zurück. Die Anwendung ergänzt Ebene und Quelle. Für den USGS sind `updated` und `time` Millisekunden seit 1970 UTC, `depth` ist die Tiefe in Kilometern und `mag` die gemeldete Magnitude. IRIS generiert den Link aus einer geprüften Kennung und gibt fremde Texte als Text aus.
 
@@ -37,7 +45,7 @@ Breite und Länge sind Grad mit Nord und Ost positiv. Import aus GeoJSON dreht d
 
 ## Nächste technische Schritte
 
-1. **Zweite dynamische Quelle.** Dann den heute auf USGS zugeschnittenen Aktualisierungszustand aus `app.js` in einen gemeinsamen Ablauf je Quelle auslagern. Jede Quelle erklärt Abrufintervall, Ablaufzeit, Einheiten, Nutzungsbedingungen, Attribution, Datentyp und erlaubte Zielhosts. Daten mit Schlüsseln müssen über einen getrennt betriebenen Dienst laufen.
+1. **Neue Datenanbieter.** Pro Anbieter Abrufkontingent und Nutzungsrechte prüfen. Daten mit Schlüsseln müssen über einen getrennt betriebenen Dienst laufen.
 2. **Linien und Flächen.** GeoJSON-Geometrien mit stabiler ID, Bezug zur Originalquelle und Gültigkeitsintervall speichern. Übertritte der Datumsgrenze und Horizontschnitt testen. Eine Lücke in einem Flugweg darf keine beobachtete Verbindung vortäuschen.
 3. **Viele Punkte.** Die einfache Gruppierung in Bildschirmkoordinaten ist für die kleine Auswahl ausgelegt. Vor großen Beständen regionale Kacheln und räumlichen Index einsetzen. Eine zeitlich begrenzte Abfrage sollte nur den sichtbaren Ausschnitt laden. Bei 10.000 Testpunkten Anzahl, Reaktionszeit und Speicherverbrauch messen.
 4. **Prüfung mit Vera.** Beobachtung, Ableitung und Widerspruch jeweils mit eigenem Ursprung erfassen. Zwei Wiederveröffentlichungen zählen als eine Quelle. Eine KI-Deutung erhält eine eigene Ebene. Vor einer Weitergabe an November muss die Herkunft nachvollziehbar sein.

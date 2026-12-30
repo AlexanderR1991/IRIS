@@ -1,3 +1,4 @@
+import {fetchJSON} from './http.js';
 // USGS GeoJSON Summary: https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php
 export const QUAKES_URL = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson';
 export const QUAKES_MAX_AGE = 60 * 60 * 1000;
@@ -50,11 +51,5 @@ export function parseQuakes(data, now = Date.now()) {
 
 /** Opt-in network request. No timers run in the background between requests. */
 export async function fetchQuakes({ signal } = {}) {
-  const timeout = AbortSignal.timeout(10_000);
-  const response = await fetch(QUAKES_URL, {
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
-  });
-  if (!response.ok) throw new Error('USGS HTTP ' + response.status);
-  return parseQuakes(await response.json());
+  return parseQuakes(await fetchJSON(QUAKES_URL,signal,10000));
 }

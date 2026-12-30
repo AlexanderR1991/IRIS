@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#030912">
-  <meta name="description" content="IRIS ist ein quelloffener Globus von Vera. Entdecke Landschaftskameras, Sternwarten und Welterbestätten und rufe aktuelle Erdbeben des USGS ab.">
+  <meta name="description" content="IRIS ist ein quelloffener Globus von Vera. Entdecke Wetter, Wasserstände, Erdbeben, Polarlicht, Raumstation und offene Naturereignisse.">
   <meta name="referrer" content="no-referrer">
   <title>IRIS · The Eyes of Vera</title>
   <link rel="icon" href="assets/iris.svg" type="image/svg+xml">
@@ -42,8 +42,10 @@
   <aside id="panel" class="glass">
     <button id="fold" aria-expanded="true" aria-controls="layerBody"><span data-icon="layers"></span><strong id="layersTitle">Ebenen</strong><span class="foldIcon" data-icon="up"></span></button>
     <div id="layerBody">
+      <div id="picker"><button id="liveTab" aria-pressed="true"></button><button id="catalogTab" aria-pressed="false"></button></div>
+      <button id="enable"></button>
       <div id="layers"></div>
-      <div id="feedNote" hidden><span id="feedStatus" role="status"></span><button id="reload" data-icon="reload"></button></div>
+      <div id="feedStatus" class="sr" role="status"></div>
       <button id="browse"><span data-icon="list"></span><span id="browseText"></span><span data-icon="right"></span></button>
     </div>
   </aside>
@@ -63,8 +65,10 @@
     <button id="night" aria-pressed="true"><span data-icon="moon"></span><span id="nightText"></span></button>
     <button id="atlas" aria-pressed="false"><span data-icon="globe"></span><span>Atlas</span></button>
     <span class="divider"></span>
+    <button id="solar" class="icon" data-icon="sun" aria-pressed="false"></button>
     <button id="grid" class="icon" data-icon="grid" aria-pressed="false"></button>
   </div>
+  <div id="attribution" hidden><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></div>
   <footer>
     <div id="coord"><span data-icon="cross"></span><span id="pos"></span></div>
     <div id="clock"><i></i><time id="utc"></time><span>UTC</span></div>
